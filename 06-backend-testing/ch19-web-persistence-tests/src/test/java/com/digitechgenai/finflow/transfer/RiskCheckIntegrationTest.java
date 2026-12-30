@@ -73,6 +73,7 @@ class RiskCheckIntegrationTest {
     @BeforeEach
     void resetData() {
         FinflowTestData.reset(jdbc); // Asha USD 100.00, Ben USD 100.00
+        riskCheck.reset(); // another class may have used the shared stub just before this one
     }
 
     @AfterEach
