@@ -1,0 +1,21 @@
+# Build output and dependencies of every lab. Some labs add their own rules.
+target/
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+.angular/
+
+# Local settings and secrets
+.env
+*.log
+
+# IDE and OS files
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db

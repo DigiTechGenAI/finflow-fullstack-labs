@@ -1,0 +1,25 @@
+# Chapter 28: the FinFlow web container on http://localhost:4200 - the only origin the Chapter 20 realm accepts for
+# finflow-web. It passes /api to the Chapter 20 API on this machine; start that stack first (see README).
+# Educational simulation: plain HTTP, laptop values. Capstone C1 joins everything into one Compose project.
+#
+#   npm run image                 build the app, check it, build finflow-web:28.0.0
+#   docker compose up -d          start it (FINFLOW_API_PORT as for the Chapter 20 stack; default 8080)
+name: finflow-web
+services:
+  finflow-web:
+    image: finflow-web:28.0.0
+    ports:
+      - "127.0.0.1:4200:8080"                  # this machine only
+    environment:
+      FINFLOW_APP_ORIGIN: http://localhost:4200
+      FINFLOW_API_UPSTREAM: http://host.docker.internal:${FINFLOW_API_PORT:-8080}
+      FINFLOW_OIDC_AUTHORITY: http://localhost:${FINFLOW_KEYCLOAK_PORT:-8180}/realms/finflow
+      FINFLOW_OIDC_CLIENT_ID: finflow-web
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # Docker Desktop provides the name; this line adds it on Linux too
+    read_only: true                           # nothing in the image can be changed while it runs ...
+    tmpfs:
+      - /tmp:uid=101,gid=101,mode=0700        # ... except nginx's pid and temporary files
+      - /etc/nginx/conf.d:uid=101,gid=101,mode=0755   # ... and the configuration written at start-up
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

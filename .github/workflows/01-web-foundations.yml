@@ -1,0 +1,50 @@
+# Chapters 1-4: HTML validation, unit tests and Chromium tests of the finished pages.
+# Educational simulation: no real money, no real customers. Actions are pinned by commit SHA (the tag is in the comment).
+name: 01-web-foundations
+
+on:
+  pull_request:
+    paths: ["01-web-foundations/**", ".github/workflows/01-web-foundations.yml"]
+  push:
+    branches: [main]
+    paths: ["01-web-foundations/**", ".github/workflows/01-web-foundations.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:                        # a newer push to the same branch or PR cancels the older run
+  group: 01-web-foundations-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  labs:
+    name: ${{ matrix.lab }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        lab: [ch01-semantic-accessible-ui, ch02-responsive-theming, ch03-dom-forms-validation, ch04-async-storage-workflow]
+    defaults:
+      run:
+        working-directory: 01-web-foundations/${{ matrix.lab }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.24.0"
+          cache: npm
+          cache-dependency-path: 01-web-foundations/${{ matrix.lab }}/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports-${{ matrix.lab }}
+          path: |
+            01-web-foundations/${{ matrix.lab }}/playwright-report/
+            01-web-foundations/${{ matrix.lab }}/test-results/

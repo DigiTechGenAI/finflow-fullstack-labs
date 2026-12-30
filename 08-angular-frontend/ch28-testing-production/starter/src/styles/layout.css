@@ -1,0 +1,55 @@
+@layer layout {
+  /* Mobile first: one column. Wider screens are enhancements inside media or container queries. */
+  header,
+  nav,
+  main,
+  footer {
+    padding-inline: var(--space-m);
+    margin-inline: auto;
+    max-inline-size: var(--content-max);
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-m);
+  }
+
+  nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The dashboard: accounts and activity stacked, then side by side from 64rem. */
+  .dashboard {
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  /* A grid item is at least as wide as its content by default (min-width: auto). Without this line
+     the 36rem table widens its column, and the whole page scrolls sideways on a phone. */
+  .dashboard > * {
+    min-inline-size: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .dashboard {
+      grid-template-columns: minmax(16rem, 20rem) 1fr;
+      align-items: start;
+    }
+  }
+
+  /* Account cards fill the space they are given, as many per row as fit. */
+  .accounts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+}

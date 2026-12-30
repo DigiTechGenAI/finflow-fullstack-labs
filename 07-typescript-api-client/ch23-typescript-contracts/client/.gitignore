@@ -1,0 +1,4 @@
+dist/
+starter/dist/
+test-results/
+node_modules/

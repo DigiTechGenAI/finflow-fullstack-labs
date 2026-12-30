@@ -1,0 +1,50 @@
+# Chapters 5-7: the core engine's unit tests.
+# Educational simulation: no real money, no real customers. Actions are pinned by commit SHA (the tag is in the comment).
+name: 02-java-core-engine
+
+on:
+  pull_request:
+    paths: ["02-java-core-engine/**", ".github/workflows/02-java-core-engine.yml"]
+  push:
+    branches: [main]
+    paths: ["02-java-core-engine/**", ".github/workflows/02-java-core-engine.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:                        # a newer push to the same branch or PR cancels the older run
+  group: 02-java-core-engine-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  labs:
+    name: ${{ matrix.lab }} (JDK ${{ matrix.java }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        lab: [ch05-domain-model, ch06-exceptions-collections, ch07-functional-modern-java]
+        java: ["21", "25"]
+    defaults:
+      run:
+        working-directory: 02-java-core-engine/${{ matrix.lab }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: microsoft
+          java-version: ${{ matrix.java }}
+          cache: maven
+          cache-dependency-path: 02-java-core-engine/${{ matrix.lab }}/pom.xml
+      - run: ./mvnw -B test
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports-${{ matrix.lab }}-jdk${{ matrix.java }}
+          path: |
+            02-java-core-engine/${{ matrix.lab }}/target/surefire-reports/
+            02-java-core-engine/${{ matrix.lab }}/target/failsafe-reports/

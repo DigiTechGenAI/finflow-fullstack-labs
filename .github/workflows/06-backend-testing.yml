@@ -1,0 +1,173 @@
+# Chapters 18-20. Chapter 20's jobs are those of its own .github/workflows/backend-ci.yml, moved here because GitHub
+# reads workflows only from the repository's root. Its races run by hand here (Run workflow); the chapter also runs them nightly.
+# Educational simulation: no real money, no real customers. Actions are pinned by commit SHA (the tag is in the comment).
+name: 06-backend-testing
+
+on:
+  pull_request:
+    paths: ["06-backend-testing/**", ".github/workflows/06-backend-testing.yml"]
+  push:
+    branches: [main]
+    paths: ["06-backend-testing/**", ".github/workflows/06-backend-testing.yml"]
+  workflow_dispatch:
+    inputs:
+      rounds:
+        description: "How many times each concurrency race runs"
+        default: "25"
+
+permissions:
+  contents: read
+
+concurrency:                        # a newer push to the same branch or PR cancels the older run
+  group: 06-backend-testing-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  labs:
+    name: ${{ matrix.lab }} (JDK ${{ matrix.java }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        lab: [ch18-junit-mockito, ch19-web-persistence-tests]
+        java: ["21"]
+    defaults:
+      run:
+        working-directory: 06-backend-testing/${{ matrix.lab }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: microsoft
+          java-version: ${{ matrix.java }}
+          cache: maven
+          cache-dependency-path: 06-backend-testing/${{ matrix.lab }}/pom.xml
+      - run: ./mvnw -B verify
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports-${{ matrix.lab }}-jdk${{ matrix.java }}
+          path: |
+            06-backend-testing/${{ matrix.lab }}/target/surefire-reports/
+            06-backend-testing/${{ matrix.lab }}/target/failsafe-reports/
+
+  ch20-fast:
+    name: ch20 fast suite (JDK ${{ matrix.java }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ["21", "25"]
+    defaults:
+      run:
+        working-directory: 06-backend-testing/ch20-integration-contract-security
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: microsoft
+          java-version: ${{ matrix.java }}
+          cache: maven
+          cache-dependency-path: 06-backend-testing/ch20-integration-contract-security/pom.xml
+      - run: ./mvnw -B test
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ch20-fast-jdk${{ matrix.java }}
+          path: |
+            06-backend-testing/ch20-integration-contract-security/target/surefire-reports/
+
+  ch20-integration:
+    name: ch20 integration suite + coverage (JDK ${{ matrix.java }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    needs: ch20-fast
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ["21", "25"]
+    defaults:
+      run:
+        working-directory: 06-backend-testing/ch20-integration-contract-security
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: microsoft
+          java-version: ${{ matrix.java }}
+          cache: maven
+          cache-dependency-path: 06-backend-testing/ch20-integration-contract-security/pom.xml
+      - run: ./mvnw -B -Pcoverage verify
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ch20-integration-jdk${{ matrix.java }}
+          path: |
+            06-backend-testing/ch20-integration-contract-security/target/surefire-reports/
+            06-backend-testing/ch20-integration-contract-security/target/failsafe-reports/
+
+  ch20-smoke:
+    name: ch20 packaged-image smoke test (JDK 21)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    needs: ch20-integration
+    defaults:
+      run:
+        working-directory: 06-backend-testing/ch20-integration-contract-security
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: microsoft
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: 06-backend-testing/ch20-integration-contract-security/pom.xml
+      - run: ./mvnw -B -Psmoke verify
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ch20-smoke
+          path: |
+            06-backend-testing/ch20-integration-contract-security/target/failsafe-reports/
+
+  ch20-concurrency:
+    name: ch20 concurrency races, repeated
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    if: github.event_name == 'workflow_dispatch'
+    defaults:
+      run:
+        working-directory: 06-backend-testing/ch20-integration-contract-security
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: microsoft
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: 06-backend-testing/ch20-integration-contract-security/pom.xml
+      - run: >
+          ./mvnw -B verify
+          -Dtest=none -Dsurefire.failIfNoSpecifiedTests=false
+          -Dgroups=concurrency
+          -Dfinflow.concurrency.rounds="$ROUNDS"
+        env:
+          ROUNDS: ${{ inputs.rounds }}
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ch20-concurrency
+          path: |
+            06-backend-testing/ch20-integration-contract-security/target/failsafe-reports/

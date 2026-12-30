@@ -1,0 +1,22 @@
+/* Chapter 24: the stylesheets of Chapters 2-4, unchanged, as global styles. Components add no styles of their own
+   yet; Chapter 27 discusses component styles and view encapsulation. */
+@import '../../src/styles/tokens.css';
+@import '../../src/styles/base.css';
+@import '../../src/styles/layout.css';
+@import '../../src/styles/components.css';
+
+@layer components {
+  ff-root { display: block; }
+
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .totals { display: flex; flex-wrap: wrap; gap: var(--space-m); margin: 0 0 var(--space-m); }
+  .totals dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+}

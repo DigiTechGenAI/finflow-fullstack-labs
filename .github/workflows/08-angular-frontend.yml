@@ -1,0 +1,53 @@
+# Chapters 24-28: source rules, unit tests, the build and Chromium tests, all against the mock API.
+# The suites that need Chapter 20's running stack are not run here; each README says how to run them.
+# Educational simulation: no real money, no real customers. Actions are pinned by commit SHA (the tag is in the comment).
+name: 08-angular-frontend
+
+on:
+  pull_request:
+    paths: ["08-angular-frontend/**", ".github/workflows/08-angular-frontend.yml"]
+  push:
+    branches: [main]
+    paths: ["08-angular-frontend/**", ".github/workflows/08-angular-frontend.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:                        # a newer push to the same branch or PR cancels the older run
+  group: 08-angular-frontend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  labs:
+    name: ${{ matrix.lab }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        lab: [ch24-components-di, ch25-signals-routing-state, ch26-rxjs-forms-http, ch27-ui-a11y-security-perf, ch28-testing-production]
+    defaults:
+      run:
+        working-directory: 08-angular-frontend/${{ matrix.lab }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.24.0"
+          cache: npm
+          cache-dependency-path: 08-angular-frontend/${{ matrix.lab }}/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+        env:
+          NG_CLI_ANALYTICS: "false"
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports-${{ matrix.lab }}
+          path: |
+            08-angular-frontend/${{ matrix.lab }}/playwright-report/
+            08-angular-frontend/${{ matrix.lab }}/test-results/

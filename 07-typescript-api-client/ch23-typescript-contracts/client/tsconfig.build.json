@@ -1,0 +1,14 @@
+{
+  // JavaScript for browsers (npm run build): dist/*.js, imports rewritten from .ts to .js. "types": [] means src/
+  // must compile without Node's type definitions: browser code that used a Node-only API would fail here.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "src",
+    "outDir": "dist",
+    "types": [],
+    "declaration": true
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/generated/**"]
+}

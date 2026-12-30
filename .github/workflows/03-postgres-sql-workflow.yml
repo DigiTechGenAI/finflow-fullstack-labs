@@ -1,0 +1,63 @@
+# Chapters 8-10: the SQL checks in PostgreSQL, then the Maven labs. The runners provide Docker.
+# Educational simulation: no real money, no real customers. Actions are pinned by commit SHA (the tag is in the comment).
+name: 03-postgres-sql-workflow
+
+on:
+  pull_request:
+    paths: ["03-postgres-sql-workflow/**", ".github/workflows/03-postgres-sql-workflow.yml"]
+  push:
+    branches: [main]
+    paths: ["03-postgres-sql-workflow/**", ".github/workflows/03-postgres-sql-workflow.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:                        # a newer push to the same branch or PR cancels the older run
+  group: 03-postgres-sql-workflow-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sql:
+    name: ch08-schema-sql-transactions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: 03-postgres-sql-workflow/ch08-schema-sql-transactions
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - run: ./run-tests.sh
+
+  labs:
+    name: ${{ matrix.lab }} (JDK ${{ matrix.java }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        lab: [ch09-maven-git-junit, ch10-database-aware-workflow]
+        java: ["21", "25"]
+    defaults:
+      run:
+        working-directory: 03-postgres-sql-workflow/${{ matrix.lab }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: microsoft
+          java-version: ${{ matrix.java }}
+          cache: maven
+          cache-dependency-path: 03-postgres-sql-workflow/${{ matrix.lab }}/pom.xml
+      - run: ./mvnw -B verify
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports-${{ matrix.lab }}-jdk${{ matrix.java }}
+          path: |
+            03-postgres-sql-workflow/${{ matrix.lab }}/target/surefire-reports/
+            03-postgres-sql-workflow/${{ matrix.lab }}/target/failsafe-reports/

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+    <script src="js/theme-init.js"></script>
+    <title>Dashboard – FinFlow (educational simulation)</title>
+    <link rel="stylesheet" href="tokens.css">
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="layout.css">
+    <link rel="stylesheet" href="components.css">
+    <script type="module" src="js/dashboard.js"></script>
+    <script type="module" src="js/theme.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header>
+      <p class="brand">FinFlow</p>
+      <p>An educational simulation. No real money moves.</p>
+    </header>
+
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html" aria-current="page">Dashboard</a></li>
+        <li><a href="transfer.html">Send money</a></li>
+      </ul>
+    </nav>
+
+    <main id="main" tabindex="-1">
+      <h1>Welcome back, Asha</h1>
+
+      <div class="dashboard">
+        <section id="accounts" aria-labelledby="accounts-heading" aria-busy="true">
+          <h2 id="accounts-heading" tabindex="-1">Your accounts</h2>
+          <p role="status">Loading your accounts…</p>
+          <ul class="accounts" hidden></ul>
+          <p><a href="transfer.html">Send money from one of these accounts</a></p>
+        </section>
+
+        <section id="activity" aria-labelledby="activity-heading" aria-busy="true">
+          <h2 id="activity-heading" tabindex="-1">Recent activity</h2>
+          <p role="status">Loading recent transfers…</p>
+          <section class="table-scroll" tabindex="0" aria-labelledby="activity-caption" hidden>
+            <table>
+              <caption id="activity-caption">Recent transfers</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">Description</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Amount</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </section>
+          <p class="load-more" hidden><button type="button">Show more transfers</button></p>
+        </section>
+      </div>
+      <noscript><p>Your accounts and recent transfers appear here when JavaScript is turned on.</p></noscript>
+    </main>
+
+    <footer>
+      <p>FinFlow is a teaching project for the book <cite>Java Full-Stack Engineering</cite>. All names and figures are fictional.</p>
+      <p class="theme-choice" hidden>
+        <label for="theme">Theme</label>
+        <select id="theme">
+          <option value="system">Same as my device</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </p>
+    </footer>
+  </body>
+</html>

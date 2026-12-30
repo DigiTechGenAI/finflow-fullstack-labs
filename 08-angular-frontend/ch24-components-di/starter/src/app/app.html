@@ -1,0 +1,24 @@
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header>
+  <p class="brand">FinFlow</p>
+  <p>An educational simulation. No real money moves.</p>
+  @if (summary(); as text) {
+    <p class="summary">Signed in as Asha · {{ text }}</p>
+  }
+</header>
+
+<nav aria-label="Main">
+  <ul>
+    <li><a href="/" aria-current="page">Accounts</a></li>
+  </ul>
+</nav>
+
+<main id="main" tabindex="-1">
+  <h1>Welcome back, Asha</h1>
+  <ff-accounts-page />
+</main>
+
+<footer>
+  <p>FinFlow is a teaching project for the book <cite>Java Full-Stack Engineering</cite>. All names and figures are fictional.</p>
+</footer>

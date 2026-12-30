@@ -1,0 +1,27 @@
+{
+  // Type checking only (npm run typecheck): Node 24 runs the .ts files directly by stripping the types, and
+  // tsconfig.build.json emits JavaScript for the browser tests. Every option below is explained in the chapter.
+  "compilerOptions": {
+    "target": "es2024",
+    "lib": ["esnext", "dom", "dom.iterable"],
+    // Node's own modules (node:test, node:fs) for the tests; src/ uses none of them (it runs in browsers too).
+    "types": ["node"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "rewriteRelativeImportExtensions": true,
+    "isolatedModules": true,
+    "skipLibCheck": false,
+    "noEmit": true
+  },
+  "include": ["src/**/*.ts", "tests/types/**/*.ts", "tests/unit/**/*.ts"],
+  // The generator's index.ts re-exports without a file extension; nothing imports it.
+  "exclude": ["src/generated/index.ts"]
+}

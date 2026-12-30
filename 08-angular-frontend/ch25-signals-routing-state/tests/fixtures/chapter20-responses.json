@@ -1,0 +1,201 @@
+{
+  "accounts-unauthenticated" : {
+    "status" : 401,
+    "headers" : {
+      "Content-Type" : "application/problem+json",
+      "WWW-Authenticate" : "Bearer resource_metadata=\"http://localhost/.well-known/oauth-protected-resource\""
+    },
+    "body" : {
+      "type" : "https://finflow.example/problems/authentication-required",
+      "title" : "Authentication required",
+      "status" : 401,
+      "detail" : "A valid access token is required.",
+      "instance" : "/api/v1/accounts",
+      "traceId" : "0e043cd119c3abf0a14759c3e88363e4"
+    }
+  },
+  "transfer-created" : {
+    "status" : 201,
+    "headers" : {
+      "Content-Type" : "application/json",
+      "Location" : "http://localhost/api/v1/transfers/6baca77b-b57e-43dc-99c4-7660a020d565",
+      "Idempotent-Replayed" : "false"
+    },
+    "body" : {
+      "id" : "6baca77b-b57e-43dc-99c4-7660a020d565",
+      "status" : "COMPLETED",
+      "sourceAccountId" : "aaaaaaaa-0000-4000-8000-000000000001",
+      "destinationAccountId" : "bbbbbbbb-0000-4000-8000-000000000001",
+      "amount" : "25.00",
+      "currency" : "USD",
+      "reference" : "Rent share",
+      "createdAt" : "2026-12-18T04:41:12.043257Z"
+    }
+  },
+  "transfer-replayed" : {
+    "status" : 201,
+    "headers" : {
+      "Content-Type" : "application/json",
+      "Location" : "http://localhost/api/v1/transfers/6baca77b-b57e-43dc-99c4-7660a020d565",
+      "Idempotent-Replayed" : "true"
+    },
+    "body" : {
+      "id" : "6baca77b-b57e-43dc-99c4-7660a020d565",
+      "status" : "COMPLETED",
+      "sourceAccountId" : "aaaaaaaa-0000-4000-8000-000000000001",
+      "destinationAccountId" : "bbbbbbbb-0000-4000-8000-000000000001",
+      "amount" : "25.00",
+      "currency" : "USD",
+      "reference" : "Rent share",
+      "createdAt" : "2026-12-18T04:41:12.043257Z"
+    }
+  },
+  "transfer-key-reused-different-body" : {
+    "status" : 422,
+    "headers" : {
+      "Content-Type" : "application/problem+json"
+    },
+    "body" : {
+      "detail" : "Idempotency-Key '33506c05-8b3a-4c13-b1fa-480be1ad5296' was already used for a different transfer request.",
+      "instance" : "/api/v1/transfers",
+      "status" : 422,
+      "title" : "Business rule violated",
+      "type" : "https://finflow.example/problems/idempotency-key-reused",
+      "traceId" : "af880eda9fa1d58b4a2f42fd0f317615"
+    }
+  },
+  "accounts" : {
+    "status" : 200,
+    "headers" : {
+      "Content-Type" : "application/json"
+    },
+    "body" : [ {
+      "id" : "aaaaaaaa-0000-4000-8000-000000000001",
+      "accountNumber" : "FF00ASHA0001",
+      "currency" : "USD",
+      "status" : "ACTIVE",
+      "balance" : "97.50"
+    }, {
+      "id" : "aaaaaaaa-0000-4000-8000-000000000002",
+      "accountNumber" : "FF00ASHA0002",
+      "currency" : "EUR",
+      "status" : "ACTIVE",
+      "balance" : "50.00"
+    } ]
+  },
+  "transactions-page-1" : {
+    "status" : 200,
+    "headers" : {
+      "Content-Type" : "application/json"
+    },
+    "body" : {
+      "items" : [ {
+        "entryId" : "e5f4f19c-9734-4b27-acf3-29b469cef450",
+        "transferId" : "e331488b-5cd1-4f0b-9fb0-8b06dbe76356",
+        "direction" : "DEBIT",
+        "amount" : "2.50",
+        "currency" : "USD",
+        "createdAt" : "2026-12-18T04:41:12.526006Z",
+        "counterpartyAccountId" : "bbbbbbbb-0000-4000-8000-000000000001"
+      }, {
+        "entryId" : "76862943-329a-4df1-a525-1382672fc627",
+        "transferId" : "53a5c190-f259-4f23-bd28-a7bbe69793c1",
+        "direction" : "CREDIT",
+        "amount" : "5.00",
+        "currency" : "USD",
+        "createdAt" : "2026-12-18T04:41:12.468652Z",
+        "counterpartyAccountId" : "bbbbbbbb-0000-4000-8000-000000000001"
+      }, {
+        "entryId" : "96b8d1b1-17f5-427e-a5cf-d3f240f91068",
+        "transferId" : "8b204f1a-316a-4e39-a196-b2fdfdd83fc8",
+        "direction" : "DEBIT",
+        "amount" : "10.00",
+        "currency" : "USD",
+        "createdAt" : "2026-12-18T04:41:12.410924Z",
+        "counterpartyAccountId" : "bbbbbbbb-0000-4000-8000-000000000001"
+      } ],
+      "nextCursor" : "MjAyNi0xMi0xOFQwNDo0MToxMi40MTA5MjRafDk2YjhkMWIxLTE3ZjUtNDI3ZS1hNWNmLWQzZjI0MGY5MTA2OA"
+    }
+  },
+  "transactions-page-2" : {
+    "status" : 200,
+    "headers" : {
+      "Content-Type" : "application/json"
+    },
+    "body" : {
+      "items" : [ {
+        "entryId" : "5dac4493-2ea4-4a6d-bf22-b536a88e2a93",
+        "transferId" : "25e5a4db-6154-40b3-b546-92d893be81e4",
+        "direction" : "CREDIT",
+        "amount" : "30.00",
+        "currency" : "USD",
+        "createdAt" : "2026-12-18T04:41:12.338958Z",
+        "counterpartyAccountId" : "bbbbbbbb-0000-4000-8000-000000000001"
+      }, {
+        "entryId" : "b1bb7ea6-668f-4602-8872-98b7b65a77b4",
+        "transferId" : "6baca77b-b57e-43dc-99c4-7660a020d565",
+        "direction" : "DEBIT",
+        "amount" : "25.00",
+        "currency" : "USD",
+        "createdAt" : "2026-12-18T04:41:12.043257Z",
+        "counterpartyAccountId" : "bbbbbbbb-0000-4000-8000-000000000001"
+      } ],
+      "nextCursor" : null
+    }
+  },
+  "transactions-empty" : {
+    "status" : 200,
+    "headers" : {
+      "Content-Type" : "application/json"
+    },
+    "body" : {
+      "items" : [ ],
+      "nextCursor" : null
+    }
+  },
+  "transactions-bad-cursor" : {
+    "status" : 400,
+    "headers" : {
+      "Content-Type" : "application/problem+json"
+    },
+    "body" : {
+      "detail" : "The history cursor is not valid. Use the nextCursor value from the previous page.",
+      "instance" : "/api/v1/accounts/aaaaaaaa-0000-4000-8000-000000000001/transactions",
+      "status" : 400,
+      "title" : "Invalid cursor",
+      "type" : "https://finflow.example/problems/invalid-cursor",
+      "traceId" : "f2bd298a6b467de1275c723cf6c23d48"
+    }
+  },
+  "transfer-policy" : {
+    "status" : 200,
+    "headers" : {
+      "Content-Type" : "application/json"
+    },
+    "body" : {
+      "limits" : [ {
+        "currency" : "EUR",
+        "maxSingleAmount" : "9000.00"
+      }, {
+        "currency" : "USD",
+        "maxSingleAmount" : "10000.00"
+      } ],
+      "idempotencyKeyRetention" : "PT24H"
+    }
+  },
+  "transfer-risk-check-unavailable" : {
+    "status" : 503,
+    "headers" : {
+      "Content-Type" : "application/problem+json",
+      "Retry-After" : "5"
+    },
+    "body" : {
+      "detail" : "The transfer could not be checked and was not made. Retry later with the same Idempotency-Key.",
+      "instance" : "/api/v1/transfers",
+      "status" : 503,
+      "title" : "Risk check unavailable",
+      "type" : "https://finflow.example/problems/risk-check-unavailable",
+      "traceId" : "0934af0f29a9e79473fefecf152e943b"
+    }
+  }
+}

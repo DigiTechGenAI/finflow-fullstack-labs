@@ -1,0 +1,4 @@
+finflow:
+  risk-check:
+    base-url: http://risk-check.test.invalid
+    api-key: test-only-key

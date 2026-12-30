@@ -1,0 +1,12 @@
+finflow:
+  transfers:
+    max-single-amount:
+      USD: "50000.00"
+  risk-check:
+    base-url: http://localhost:8089
+    # Fake value for a developer laptop. It is not a secret and protects nothing.
+    api-key: local-dev-not-a-secret
+
+logging:
+  level:
+    com.digitechgenai.finflow: debug

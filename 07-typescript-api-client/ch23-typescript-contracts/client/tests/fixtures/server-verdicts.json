@@ -1,0 +1,362 @@
+[ {
+  "name" : "plain amount",
+  "status" : 201,
+  "body" : {
+    "id" : "cc9ec9a1-78a6-4fa1-9bb0-ef156df4242f",
+    "status" : "COMPLETED",
+    "sourceAccountId" : "aaaaaaaa-0000-4000-8000-000000000001",
+    "destinationAccountId" : "bbbbbbbb-0000-4000-8000-000000000001",
+    "amount" : "25.00",
+    "currency" : "USD",
+    "reference" : null,
+    "createdAt" : "2026-12-17T16:09:09.971241Z"
+  }
+}, {
+  "name" : "smallest amount",
+  "status" : 201,
+  "body" : {
+    "id" : "8e71e4d4-3f19-4dfd-8193-a7b33c2235ec",
+    "status" : "COMPLETED",
+    "sourceAccountId" : "aaaaaaaa-0000-4000-8000-000000000001",
+    "destinationAccountId" : "bbbbbbbb-0000-4000-8000-000000000001",
+    "amount" : "0.01",
+    "currency" : "USD",
+    "reference" : null,
+    "createdAt" : "2026-12-17T16:09:10.183585Z"
+  }
+}, {
+  "name" : "one decimal place",
+  "status" : 201,
+  "body" : {
+    "id" : "000deb6d-19ca-4a1e-8257-c37d8797f8e3",
+    "status" : "COMPLETED",
+    "sourceAccountId" : "aaaaaaaa-0000-4000-8000-000000000001",
+    "destinationAccountId" : "bbbbbbbb-0000-4000-8000-000000000001",
+    "amount" : "25.50",
+    "currency" : "USD",
+    "reference" : null,
+    "createdAt" : "2026-12-17T16:09:10.282099Z"
+  }
+}, {
+  "name" : "leading zeros",
+  "status" : 201,
+  "body" : {
+    "id" : "ec715d7c-48ae-4fe6-9d51-533b8ddef969",
+    "status" : "COMPLETED",
+    "sourceAccountId" : "aaaaaaaa-0000-4000-8000-000000000001",
+    "destinationAccountId" : "bbbbbbbb-0000-4000-8000-000000000001",
+    "amount" : "25.00",
+    "currency" : "USD",
+    "reference" : null,
+    "createdAt" : "2026-12-17T16:09:10.396708Z"
+  }
+}, {
+  "name" : "zero",
+  "status" : 400,
+  "body" : {
+    "detail" : "One or more fields are invalid.",
+    "instance" : "/api/v1/transfers",
+    "status" : 400,
+    "title" : "Request validation failed",
+    "type" : "https://finflow.example/problems/validation-error",
+    "errors" : [ {
+      "field" : "amount",
+      "message" : "must be at least 0.01"
+    } ],
+    "traceId" : "215fd7e245f28162aa048889843e341d"
+  }
+}, {
+  "name" : "zero without decimals",
+  "status" : 400,
+  "body" : {
+    "detail" : "One or more fields are invalid.",
+    "instance" : "/api/v1/transfers",
+    "status" : 400,
+    "title" : "Request validation failed",
+    "type" : "https://finflow.example/problems/validation-error",
+    "errors" : [ {
+      "field" : "amount",
+      "message" : "must be at least 0.01"
+    } ],
+    "traceId" : "998d401bc5246ce3603d8ed108133471"
+  }
+}, {
+  "name" : "two decimal points",
+  "status" : 400,
+  "body" : {
+    "detail" : "One or more fields are invalid.",
+    "instance" : "/api/v1/transfers",
+    "status" : 400,
+    "title" : "Request validation failed",
+    "type" : "https://finflow.example/problems/validation-error",
+    "errors" : [ {
+      "field" : "amount",
+      "message" : "must be a plain decimal such as 250.00"
+    }, {
+      "field" : "amount",
+      "message" : "must be at least 0.01"
+    } ],
+    "traceId" : "a4271f44c55addd3272e57bb0f0f2ce0"
+  }
+}, {
+  "name" : "exponent",
+  "status" : 400,
+  "body" : {
+    "detail" : "One or more fields are invalid.",
+    "instance" : "/api/v1/transfers",
+    "status" : 400,
+    "title" : "Request validation failed",
+    "type" : "https://finflow.example/problems/validation-error",
+    "errors" : [ {
+      "field" : "amount",
+      "message" : "must be a plain decimal such as 250.00"
+    } ],
+    "traceId" : "76cf86dbf36ee3a81a253f98ef9c9b75"
+  }
+}, {
+  "name" : "negative",
+  "status" : 400,
+  "body" : {
+    "detail" : "One or more fields are invalid.",
+    "instance" : "/api/v1/transfers",
+    "status" : 400,
+    "title" : "Request validation failed",
+    "type" : "https://finflow.example/problems/validation-error",
+    "errors" : [ {
+      "field" : "amount",
+      "message" : "must be a plain decimal such as 250.00"
+    }, {
+      "field" : "amount",
+      "message" : "must be at least 0.01"
+    } ],
+    "traceId" : "8951e7b3d4ea0cc129ee05ccdc39878b"
+  }
+}, {
+  "name" : "thousands separator",
+  "status" : 400,
+  "body" : {
+    "detail" : "One or more fields are invalid.",
+    "instance" : "/api/v1/transfers",
+    "status" : 400,
+    "title" : "Request validation failed",
+    "type" : "https://finflow.example/problems/validation-error",
+    "errors" : [ {
+      "field" : "amount",
+      "message" : "must be a plain decimal such as 250.00"
+    }, {
+      "field" : "amount",
+      "message" : "must be at least 0.01"
+    } ],
+    "traceId" : "f15bbd3a1ffc7367c3bc0958df15272b"
+  }
+}, {
+  "name" : "no digit before the point",
+  "status" : 400,
+  "body" : {
+    "detail" : "One or more fields are invalid.",
+    "instance" : "/api/v1/transfers",
+    "status" : 400,
+    "title" : "Request validation failed",
+    "type" : "https://finflow.example/problems/validation-error",
+    "errors" : [ {
+      "field" : "amount",
+      "message" : "must be a plain decimal such as 250.00"
+    } ],
+    "traceId" : "29eab65be77b155f3f12b715ac1515c9"
+  }
+}, {
+  "name" : "point without decimals",
+  "status" : 400,
+  "body" : {
+    "detail" : "One or more fields are invalid.",
+    "instance" : "/api/v1/transfers",
+    "status" : 400,
+    "title" : "Request validation failed",
+    "type" : "https://finflow.example/problems/validation-error",
+    "errors" : [ {
+      "field" : "amount",
+      "message" : "must be a plain decimal such as 250.00"
+    } ],
+    "traceId" : "76032aee8c41c72f3a0131d8f22cb864"
+  }
+}, {
+  "name" : "three decimal places for USD",
+  "status" : 400,
+  "body" : {
+    "detail" : "Amount 25.001 has more than 2 decimal places for USD",
+    "instance" : "/api/v1/transfers",
+    "status" : 400,
+    "title" : "Invalid amount",
+    "type" : "https://finflow.example/problems/invalid-amount",
+    "traceId" : "06efa7da6c166e42dbd4102f3335d17f"
+  }
+}, {
+  "name" : "sixteen digits",
+  "status" : 400,
+  "body" : {
+    "detail" : "One or more fields are invalid.",
+    "instance" : "/api/v1/transfers",
+    "status" : 400,
+    "title" : "Request validation failed",
+    "type" : "https://finflow.example/problems/validation-error",
+    "errors" : [ {
+      "field" : "amount",
+      "message" : "must be a plain decimal such as 250.00"
+    } ],
+    "traceId" : "b14a55e3fbd974c99ed06d3502df047b"
+  }
+}, {
+  "name" : "fullwidth digits",
+  "status" : 400,
+  "body" : {
+    "detail" : "One or more fields are invalid.",
+    "instance" : "/api/v1/transfers",
+    "status" : 400,
+    "title" : "Request validation failed",
+    "type" : "https://finflow.example/problems/validation-error",
+    "errors" : [ {
+      "field" : "amount",
+      "message" : "must be a plain decimal such as 250.00"
+    } ],
+    "traceId" : "4c106a0295d9404b7446de1137f5e0e8"
+  }
+}, {
+  "name" : "empty amount",
+  "status" : 400,
+  "body" : {
+    "detail" : "One or more fields are invalid.",
+    "instance" : "/api/v1/transfers",
+    "status" : 400,
+    "title" : "Request validation failed",
+    "type" : "https://finflow.example/problems/validation-error",
+    "errors" : [ {
+      "field" : "amount",
+      "message" : "must be a plain decimal such as 250.00"
+    }, {
+      "field" : "amount",
+      "message" : "must be at least 0.01"
+    }, {
+      "field" : "amount",
+      "message" : "must not be blank"
+    } ],
+    "traceId" : "1b8a155557d19f8d181b5d8baf642086"
+  }
+}, {
+  "name" : "surrounding spaces",
+  "status" : 400,
+  "body" : {
+    "detail" : "One or more fields are invalid.",
+    "instance" : "/api/v1/transfers",
+    "status" : 400,
+    "title" : "Request validation failed",
+    "type" : "https://finflow.example/problems/validation-error",
+    "errors" : [ {
+      "field" : "amount",
+      "message" : "must be a plain decimal such as 250.00"
+    }, {
+      "field" : "amount",
+      "message" : "must be at least 0.01"
+    } ],
+    "traceId" : "8432a64e629fe0d7b17121a9c33c225f"
+  }
+}, {
+  "name" : "above the balance",
+  "status" : 422,
+  "body" : {
+    "detail" : "Account aaaaaaaa-0000-4000-8000-000000000001 has insufficient funds for this transfer.",
+    "instance" : "/api/v1/transfers",
+    "status" : 422,
+    "title" : "Business rule violated",
+    "type" : "https://finflow.example/problems/insufficient-funds",
+    "traceId" : "83c24d0eb5f0ca7bc7fe234bf2890d87"
+  }
+}, {
+  "name" : "fifteen digits",
+  "status" : 422,
+  "body" : {
+    "detail" : "The amount USD 999999999999999.00 exceeds the single-transfer limit of USD 10000.00.",
+    "instance" : "/api/v1/transfers",
+    "status" : 422,
+    "title" : "Business rule violated",
+    "type" : "https://finflow.example/problems/transfer-limit-exceeded",
+    "traceId" : "d6b21b937f1739bc0ac5e4b5b0b6377e"
+  }
+}, {
+  "name" : "currency does not match the source account",
+  "status" : 422,
+  "body" : {
+    "detail" : "Account aaaaaaaa-0000-4000-8000-000000000002 holds EUR but the transfer is in USD.",
+    "instance" : "/api/v1/transfers",
+    "status" : 422,
+    "title" : "Business rule violated",
+    "type" : "https://finflow.example/problems/currency-mismatch",
+    "traceId" : "e580fc9f808408cedb98c9d47dff14fd"
+  }
+}, {
+  "name" : "same source and destination",
+  "status" : 422,
+  "body" : {
+    "detail" : "Source and destination accounts must be different.",
+    "instance" : "/api/v1/transfers",
+    "status" : 422,
+    "title" : "Business rule violated",
+    "type" : "https://finflow.example/problems/same-account-transfer",
+    "traceId" : "2d026ac8d259840efc45530bd38f8a0c"
+  }
+}, {
+  "name" : "no destination",
+  "status" : 400,
+  "body" : {
+    "detail" : "One or more fields are invalid.",
+    "instance" : "/api/v1/transfers",
+    "status" : 400,
+    "title" : "Request validation failed",
+    "type" : "https://finflow.example/problems/validation-error",
+    "errors" : [ {
+      "field" : "destinationAccountId",
+      "message" : "must not be null"
+    } ],
+    "traceId" : "0747d07ebaaec39fd1ec92e5c1980683"
+  }
+}, {
+  "name" : "reference of 140 characters",
+  "status" : 201,
+  "body" : {
+    "id" : "c7b8c4c0-57e6-4094-97f0-a1d3e0fe980c",
+    "status" : "COMPLETED",
+    "sourceAccountId" : "aaaaaaaa-0000-4000-8000-000000000001",
+    "destinationAccountId" : "bbbbbbbb-0000-4000-8000-000000000001",
+    "amount" : "10.00",
+    "currency" : "USD",
+    "reference" : "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+    "createdAt" : "2026-12-17T16:09:11.237783Z"
+  }
+}, {
+  "name" : "reference of 141 characters",
+  "status" : 400,
+  "body" : {
+    "detail" : "One or more fields are invalid.",
+    "instance" : "/api/v1/transfers",
+    "status" : 400,
+    "title" : "Request validation failed",
+    "type" : "https://finflow.example/problems/validation-error",
+    "errors" : [ {
+      "field" : "reference",
+      "message" : "size must be between 0 and 140"
+    } ],
+    "traceId" : "fb37f2e1415f7ccd36cbd50f3f7c895a"
+  }
+}, {
+  "name" : "reference containing markup",
+  "status" : 201,
+  "body" : {
+    "id" : "bf247024-1097-41b2-a06a-c13236b47679",
+    "status" : "COMPLETED",
+    "sourceAccountId" : "aaaaaaaa-0000-4000-8000-000000000001",
+    "destinationAccountId" : "bbbbbbbb-0000-4000-8000-000000000001",
+    "amount" : "10.00",
+    "currency" : "USD",
+    "reference" : "<img src=x onerror=alert(1)>",
+    "createdAt" : "2026-12-17T16:09:11.370997Z"
+  }
+} ]

@@ -1,0 +1,30 @@
+# Chapter 28 (ADR-028). Sourced by the image's entrypoint before 20-envsubst-on-templates.sh, which writes
+# /etc/nginx/templates/*.template into /etc/nginx/conf.d with the FINFLOW_* variables filled in.
+# 1. Every required setting is present, or the container does not start: better than serving half an app.
+# 2. No value can break out of the nginx configuration or the JSON it serves: no quotes, spaces, ; $ { } or \.
+# 3. Derived and default values. Keycloak's origin (for the CSP's connect-src) comes from the authority.
+finflow_fail() {
+  echo "finflow: $1; the container will not start" >&2
+  exit 1
+}
+for finflow_name in FINFLOW_VERSION FINFLOW_APP_ORIGIN FINFLOW_API_UPSTREAM FINFLOW_OIDC_AUTHORITY FINFLOW_OIDC_CLIENT_ID; do
+  eval "finflow_value=\${$finflow_name:-}"
+  [ -n "$finflow_value" ] || finflow_fail "$finflow_name is not set"
+done
+: "${FINFLOW_API_BASE_URL:=$FINFLOW_APP_ORIGIN}"        # the browser calls the API through this server (same origin)
+: "${FINFLOW_TIME_ZONE:=America/New_York}"
+: "${FINFLOW_API_READ_TIMEOUT:=8s}"                     # below the client's 10 s, so the browser hears our 504
+for finflow_name in FINFLOW_VERSION FINFLOW_APP_ORIGIN FINFLOW_API_UPSTREAM FINFLOW_OIDC_AUTHORITY FINFLOW_OIDC_CLIENT_ID \
+                    FINFLOW_API_BASE_URL FINFLOW_TIME_ZONE FINFLOW_API_READ_TIMEOUT; do
+  eval "finflow_value=\${$finflow_name}"
+  case "$finflow_value" in
+    *[\"\'\;\ \$\{\}\\]*) finflow_fail "$finflow_name contains a character that is not allowed: $finflow_value" ;;
+  esac
+done
+case "$FINFLOW_OIDC_AUTHORITY" in
+  http://*|https://*) ;;
+  *) finflow_fail "FINFLOW_OIDC_AUTHORITY must start with http:// or https://" ;;
+esac
+FINFLOW_KEYCLOAK_ORIGIN=$(printf '%s' "$FINFLOW_OIDC_AUTHORITY" | sed -E 's#^(https?://[^/]+).*#\1#')
+export FINFLOW_API_BASE_URL FINFLOW_TIME_ZONE FINFLOW_API_READ_TIMEOUT FINFLOW_KEYCLOAK_ORIGIN
+echo "finflow: version $FINFLOW_VERSION, app $FINFLOW_APP_ORIGIN, API via $FINFLOW_API_UPSTREAM, sign-in at $FINFLOW_OIDC_AUTHORITY"

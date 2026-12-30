@@ -1,0 +1,11 @@
+# Chapter 24: browsers FinFlow's web app supports. Angular 22's default is "baseline widely available on 2026-05-07"
+# (Chrome/Edge 119+, Firefox 119+, Safari 17.0+), but the Chapter 23 client uses Promise.try (Chrome/Edge 128,
+# Firefox 134, Safari 18.2), AbortSignal.any (Firefox 124, Safari 17.4) and Object.groupBy (Safari 17.4), per MDN
+# browser-compat-data 8.1.14. Angular's build does not polyfill them, so the targets are narrowed instead.
+Chrome >= 128
+Edge >= 128
+Firefox >= 134
+Safari >= 18.2
+iOS >= 18.2
+ChromeAndroid >= 128
+FirefoxAndroid >= 134

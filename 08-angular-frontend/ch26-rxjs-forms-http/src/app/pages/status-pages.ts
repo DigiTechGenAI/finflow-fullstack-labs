@@ -1,0 +1,43 @@
+// Small routed pages. Each has one h1, marked as the page heading that NavigationFocus moves focus to.
+import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { SessionStore } from '../core/session';
+
+@Component({
+  selector: 'ff-signed-out',
+  template: `
+    <h1 data-page-heading tabindex="-1">You are signed out</h1>
+    @if (session.session().status === 'anonymous') {
+      <p>FinFlow is not showing any accounts because you are not signed in, or your session has ended.</p>
+      <p><button type="button" (click)="session.signIn()">Sign in</button></p>
+    } @else {
+      <p>You are signed in again. <a routerLink="/accounts">Go to your accounts</a></p>
+    }
+  `,
+  imports: [RouterLink],
+})
+export class SignedOutPage {
+  protected readonly session = inject(SessionStore);
+}
+
+@Component({
+  selector: 'ff-forbidden',
+  imports: [RouterLink],
+  template: `
+    <h1 data-page-heading tabindex="-1">This page is not available to you</h1>
+    <p>Your FinFlow role does not include this area. If you think it should, ask your administrator.</p>
+    <p><a routerLink="/">Go to your FinFlow start page</a></p>
+  `,
+})
+export class ForbiddenPage {}
+
+@Component({
+  selector: 'ff-not-found',
+  imports: [RouterLink],
+  template: `
+    <h1 data-page-heading tabindex="-1">Page not found</h1>
+    <p>There is no FinFlow page at this address, or no account of yours with this number.</p>
+    <p><a routerLink="/accounts">Go to your accounts</a></p>
+  `,
+})
+export class NotFoundPage {}

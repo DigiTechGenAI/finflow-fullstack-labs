@@ -1,0 +1,37 @@
+# FinFlow Backend-for-Frontend (Chapter 17 side lab). Educational simulation: not production software.
+server:
+  port: ${FINFLOW_BFF_PORT:8090}
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        name: FINFLOW_SESSION
+        http-only: true            # JavaScript cannot read it (the default, stated on purpose)
+        same-site: lax             # not sent on cross-site POSTs; CSRF tokens remain the main defence
+        secure: ${FINFLOW_BFF_SECURE_COOKIE:false}   # true behind HTTPS; false only on http://localhost
+
+spring:
+  application:
+    name: finflow-bff
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            provider: keycloak
+            client-id: finflow-bff
+            # A confidential client: the secret lives on the server, never in a browser.
+            # No default: every environment supplies it (environment variable or mounted file).
+            client-secret: ${FINFLOW_BFF_CLIENT_SECRET:}
+            authorization-grant-type: authorization_code
+            scope: openid
+        provider:
+          keycloak:
+            issuer-uri: ${FINFLOW_OIDC_ISSUER_URI:http://localhost:8180/realms/finflow}
+
+finflow:
+  bff:
+    # Where the FinFlow API runs. The BFF calls it with the signed-in user's access token.
+    api-base-url: ${FINFLOW_API_BASE_URL:http://localhost:8080}
+    # Where the browser goes after logging out of Keycloak.
+    post-logout-redirect-uri: "{baseUrl}/"

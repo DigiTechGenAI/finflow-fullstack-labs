@@ -1,0 +1,7 @@
+{
+  // The starter's JavaScript for the browser tests. starter/src compiles on its own: its type errors show up in
+  // the tests that use it (npm run typecheck:starter). noEmitOnError stays off so a half-fixed starter still runs.
+  "extends": "../tsconfig.build.json",
+  "compilerOptions": { "rootDir": "src", "outDir": "dist", "noEmitOnError": false },
+  "include": ["src/**/*.ts"]
+}

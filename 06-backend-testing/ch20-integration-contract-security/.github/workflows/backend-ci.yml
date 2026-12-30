@@ -1,0 +1,130 @@
+# FinFlow backend CI (Chapter 20, milestone M6). Educational simulation: no real money, no real customers.
+#
+#   pull request / push to main : fast suite, then integration suite + coverage, then the packaged-image smoke test,
+#                                 each on JDK 21 (the book's baseline) and JDK 25
+#   nightly / by hand           : every concurrency race, 25 rounds each (or the number you type in)
+#
+# GitHub-hosted Ubuntu runners have Docker, which Testcontainers needs. Nothing here needs a secret:
+# the tests sign their own tokens and start their own PostgreSQL, WireMock and Keycloak containers.
+name: backend-ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 2 * * *"            # nightly, 02:17 UTC (off the hour: scheduled runs can be delayed at :00)
+  workflow_dispatch:
+    inputs:
+      rounds:
+        description: "How many times each concurrency race runs"
+        default: "25"
+
+permissions:
+  contents: read
+
+concurrency:                        # a newer push to the same branch or PR cancels the older run
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fast:
+    name: Fast suite (JDK ${{ matrix.java }})
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ["21", "25"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: microsoft
+          java-version: ${{ matrix.java }}
+          cache: maven
+      - run: chmod +x mvnw            # a zip or a Windows commit may lose the executable bit
+      - run: ./mvnw -B test
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fast-test-reports-jdk${{ matrix.java }}
+          path: target/surefire-reports/
+
+  integration:
+    name: Integration suite + coverage (JDK ${{ matrix.java }})
+    needs: fast
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ["21", "25"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: microsoft
+          java-version: ${{ matrix.java }}
+          cache: maven
+      - run: chmod +x mvnw
+      # verify runs both suites again (fast + integration) so the coverage report covers both.
+      - run: ./mvnw -B -Pcoverage verify
+      - if: always() && matrix.java == '21'
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: target/site/jacoco/
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: integration-test-reports-jdk${{ matrix.java }}
+          path: |
+            target/surefire-reports/
+            target/failsafe-reports/
+
+  smoke:
+    name: Packaged-image smoke test (JDK 21)
+    needs: integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: microsoft
+          java-version: "21"
+          cache: maven
+      - run: chmod +x mvnw
+      # Builds the jar and the Docker image from the Dockerfile, then calls it over real HTTP.
+      - run: ./mvnw -B -Psmoke verify
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-test-reports
+          path: target/failsafe-reports/
+
+  concurrency:
+    name: Concurrency races, repeated
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: microsoft
+          java-version: "21"
+          cache: maven
+      - run: chmod +x mvnw
+      - run: >
+          ./mvnw -B verify
+          -Dtest=none -Dsurefire.failIfNoSpecifiedTests=false
+          -Dgroups=concurrency
+          -Dfinflow.concurrency.rounds=${{ inputs.rounds || '25' }}
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: concurrency-test-reports
+          path: target/failsafe-reports/

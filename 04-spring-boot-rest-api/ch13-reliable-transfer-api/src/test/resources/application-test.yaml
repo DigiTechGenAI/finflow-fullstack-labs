@@ -1,0 +1,10 @@
+finflow:
+  risk-check:
+    base-url: http://risk-check.test.invalid
+    api-key: test-only-key
+
+spring:
+  jpa:
+    properties:
+      # Counts statements per SessionFactory; the N+1 test reads it. Cheap enough for tests.
+      hibernate.generate_statistics: true

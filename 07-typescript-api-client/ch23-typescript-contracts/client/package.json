@@ -1,0 +1,34 @@
+{
+  "name": "@finflow/client",
+  "version": "23.0.0",
+  "private": true,
+  "description": "Chapter 23 lab: FinFlow browser client in strict TypeScript, typed against the API's OpenAPI contract (educational simulation)",
+  "type": "module",
+  "exports": {
+    ".": {
+      "finflow-starter": "./starter/src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "engines": {
+    "node": ">=24.8.0"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "contract:generate": "openapi-ts -i ../contract/openapi.json -o src/generated -p @hey-api/typescript --no-log-file -s",
+    "contract:check": "node tools/contract-check.mjs && npm run typecheck",
+    "build": "tsc -p tsconfig.build.json",
+    "test:unit": "node --test --test-timeout=10000 \"tests/unit/*.test.mjs\" \"tests/unit/*.test.ts\"",
+    "test:browser": "npm run build && playwright test --project=solution",
+    "test": "npm run contract:check && npm run test:unit && npm run test:browser",
+    "typecheck:starter": "tsc -p starter/tsconfig.json",
+    "test:unit:starter": "node --conditions=finflow-starter --test --test-timeout=10000 \"tests/unit/*.test.mjs\" \"tests/unit/*.test.ts\"",
+    "test:browser:starter": "tsc -p starter/tsconfig.build.json && playwright test --project=starter"
+  },
+  "devDependencies": {
+    "@hey-api/openapi-ts": "0.99.0",
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "typescript": "6.0.3"
+  }
+}

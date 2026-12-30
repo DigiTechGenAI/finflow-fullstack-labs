@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>FinFlow client in the browser (Chapter 21 lab)</title>
+  <script>
+    // The import map must exist before the first module loads. It maps the package name to the solution's
+    // index.js, or the starter's with ?impl=starter: the same bare import works in Node and here, with no build.
+    const folder = new URLSearchParams(location.search).get('impl') === 'starter' ? '/starter/src/' : '/src/';
+    const map = document.createElement('script');
+    map.type = 'importmap';
+    map.textContent = JSON.stringify({ imports: { '@finflow/client': folder + 'index.js' } });
+    document.currentScript.after(map);
+  </script>
+  <script type="module" src="statement.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Statement for FF00ASHA0001</h1>
+    <p class="note">Educational simulation. Fictional data recorded from the Chapter 20 API.</p>
+    <p>Balance: <output id="balance"></output></p>
+    <table>
+      <caption>Last three entries, newest first</caption>
+      <thead><tr><th scope="col">Day</th><th scope="col">Direction</th><th scope="col">Amount</th><th scope="col">Balance after</th></tr></thead>
+      <tbody id="lines"></tbody>
+    </table>
+    <p>Credits <output id="credits"></output>, debits <output id="debits"></output>, net <output id="net"></output></p>
+  </main>
+</body>
+</html>

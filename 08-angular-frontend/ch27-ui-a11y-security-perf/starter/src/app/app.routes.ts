@@ -1,0 +1,30 @@
+import type { Routes } from '@angular/router';
+import { accountResolver, accountTitle } from './accounts/account.resolvers';
+import { AccountActivity } from './accounts/account-activity';
+import { AccountsHome } from './accounts/accounts-home';
+import { AccountsPage } from './accounts/accounts-page';
+import { requireRole } from './core/guards';
+import { TransferPage } from './transfers/transfer-page';
+import { ForbiddenPage, NotFoundPage, SignedOutPage } from './pages/status-pages';
+
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'accounts' },
+  {
+    path: 'accounts',
+    canMatch: [requireRole('CUSTOMER')],
+    component: AccountsPage,
+    children: [
+      { path: '', component: AccountsHome, title: 'Your accounts' },
+      { path: ':accountId', component: AccountActivity, resolve: { account: accountResolver }, title: accountTitle },
+    ],
+  },
+  // Chapter 27: lazy too. The transfer page is the only user of @angular/forms, so forms leave the first download.
+  { path: 'transfers/new', canMatch: [requireRole('CUSTOMER')], component: TransferPage, title: 'Move money' },
+  // Lazy: a customer never downloads these. canMatch runs first, so loadComponent is not even called.
+  { path: 'teller', canMatch: [requireRole('TELLER')], loadComponent: () => import('./pages/teller-page'), title: 'Teller desk' },
+  { path: 'admin', canMatch: [requireRole('ADMIN')], loadComponent: () => import('./pages/admin-page'), title: 'Administration' },
+  { path: 'signed-out', component: SignedOutPage, title: 'Signed out' },
+  { path: 'forbidden', component: ForbiddenPage, title: 'Not available' },
+  { path: 'not-found', component: NotFoundPage, title: 'Page not found' },
+  { path: '**', component: NotFoundPage, title: 'Page not found' },
+];

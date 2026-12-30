@@ -1,0 +1,50 @@
+# Chapters 11-14: the API's unit and integration tests. Testcontainers needs Docker, which the runners provide.
+# Educational simulation: no real money, no real customers. Actions are pinned by commit SHA (the tag is in the comment).
+name: 04-spring-boot-rest-api
+
+on:
+  pull_request:
+    paths: ["04-spring-boot-rest-api/**", ".github/workflows/04-spring-boot-rest-api.yml"]
+  push:
+    branches: [main]
+    paths: ["04-spring-boot-rest-api/**", ".github/workflows/04-spring-boot-rest-api.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:                        # a newer push to the same branch or PR cancels the older run
+  group: 04-spring-boot-rest-api-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  labs:
+    name: ${{ matrix.lab }} (JDK ${{ matrix.java }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        lab: [ch11-boot-foundations, ch12-jpa-transactions, ch13-reliable-transfer-api, ch14-observability-packaging]
+        java: ["21"]
+    defaults:
+      run:
+        working-directory: 04-spring-boot-rest-api/${{ matrix.lab }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: microsoft
+          java-version: ${{ matrix.java }}
+          cache: maven
+          cache-dependency-path: 04-spring-boot-rest-api/${{ matrix.lab }}/pom.xml
+      - run: ./mvnw -B verify
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports-${{ matrix.lab }}-jdk${{ matrix.java }}
+          path: |
+            04-spring-boot-rest-api/${{ matrix.lab }}/target/surefire-reports/
+            04-spring-boot-rest-api/${{ matrix.lab }}/target/failsafe-reports/

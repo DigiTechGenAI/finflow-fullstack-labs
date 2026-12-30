@@ -1,0 +1,91 @@
+spring:
+  application:
+    name: finflow-api
+  config:
+    # Mounted secrets (Docker/Kubernetes): one file per property, for example
+    # /run/secrets/finflow/risk-check/api-key. A missing directory is not an error.
+    import: optional:configtree:${FINFLOW_SECRETS_DIR:/run/secrets/}
+  datasource:
+    url: ${FINFLOW_DB_URL:jdbc:postgresql://localhost:5432/finflow}
+    username: ${FINFLOW_DB_USER:finflow}
+    # No default: every environment supplies it (environment variable or mounted file).
+    # The local profile adds a visibly fake one for the Compose database.
+    password: ${FINFLOW_DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # No defaults on purpose: without both values the application refuses to start.
+          # issuer-uri: the exact "iss" every accepted token must carry.
+          # jwk-set-uri: where the signing keys are fetched. Setting it explicitly means the
+          # API never needs to reach the issuer URL itself (see compose.yaml).
+          issuer-uri: ${FINFLOW_OIDC_ISSUER_URI}
+          jwk-set-uri: ${FINFLOW_OIDC_JWK_SET_URI}
+          # The token must be meant for this API, not just issued by our Keycloak.
+          audiences: finflow-api
+          # Chapter 17: the only signature algorithm accepted, whatever a token's header claims.
+          # Keycloak signs access tokens with RS256 unless a realm is configured otherwise.
+          jws-algorithms: RS256
+          # Keycloak puts realm roles in {"realm_access": {"roles": [...]}}. The expression is
+          # SpEL, evaluated against the claims map; CUSTOMER becomes ROLE_CUSTOMER.
+          authorities-claim-expressions: "['realm_access']['roles']"
+          authority-prefix: ROLE_
+
+finflow:
+  cors:
+    # Chapter 17. No browser origin may call the API unless an environment names it
+    # (FINFLOW_CORS_ALLOWEDORIGINS, comma-separated). Exact origins only; see CorsProperties.
+    allowed-origins: []
+  transfers:
+    max-single-amount:
+      USD: "10000.00"   # quoted: an unquoted YAML number becomes a double
+      EUR: "9000.00"
+    idempotency-key-retention: 24h
+  # finflow.risk-check.* has no defaults on purpose. Every environment must supply
+  # base-url and api-key (FINFLOW_RISKCHECK_BASEURL, FINFLOW_RISKCHECK_APIKEY or a
+  # mounted secret), or the application refuses to start.
+
+# Chapter 23: the OpenAPI document at /v3/api-docs. Off unless an environment turns it on (the local profile
+# and the contract test do); SecurityConfiguration opens its path only then. Sorted keys and pretty printing
+# make the committed copy (contract/openapi.json) stable enough to compare line by line.
+springdoc:
+  api-docs:
+    enabled: false
+  writer-with-order-by-keys: true
+  writer-with-default-pretty-printer: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics       # nothing else over HTTP
+  endpoint:
+    health:
+      probes:
+        enabled: true                      # /actuator/health/liveness and /readiness
+      group:
+        readiness:
+          # Ready = can serve transfers = database reachable. The risk check is deliberately
+          # NOT here: if it is down, every instance would leave the load balancer at once.
+          include: readinessState,db
+  metrics:
+    distribution:
+      percentiles-histogram:
+        finflow.transfers: true            # p95/p99 can be computed by the backend
+        http.server.requests: true
+  # No collector address, no export. Environments that have one switch these on
+  # together with an endpoint (see compose.yaml and the prod profile).
+  tracing:
+    export:
+      otlp:
+        enabled: false
+  otlp:
+    metrics:
+      export:
+        enabled: false

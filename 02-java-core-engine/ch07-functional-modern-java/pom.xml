@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Lab 7: functional Java, sealed outcomes and virtual threads in plain Java. No Spring: that starts in Chapter 11.
+         Chapter 9 explains this file; until then, ./mvnw test is the only command you need. -->
+    <groupId>com.digitechgenai.finflow</groupId>
+    <artifactId>finflow-ch07-functional-modern-java</artifactId>
+    <version>7.0.0</version>
+
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- The code under test. The starter profile points it at the starter's broken version. -->
+        <lab.main.dir>src/main/java</lab.main.dir>
+        <lab.failOnWarning>true</lab.failOnWarning>
+        <junit.version>6.1.3</junit.version>
+        <assertj.version>3.27.7</assertj.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.junit</groupId>
+                <artifactId>junit-bom</artifactId>
+                <version>${junit.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <version>${assertj.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <sourceDirectory>${lab.main.dir}</sourceDirectory>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.16.0</version>
+                <configuration>
+                    <!-- Every javac warning is an error, except "serial": exceptions are Serializable through
+                         Throwable, and FinFlow never serializes them. -->
+                    <showWarnings>true</showWarnings>
+                    <failOnWarning>${lab.failOnWarning}</failOnWarning>
+                    <compilerArgs>
+                        <arg>-Xlint:all,-serial</arg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.6.1</version>
+                <configuration>
+                    <systemPropertyVariables>
+                        <finflow.main.dir>${project.basedir}/${lab.main.dir}</finflow.main.dir>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <profile>
+            <!-- ./mvnw test -Pstarter : runs the same tests against starter/src/main/java. They are meant to fail. -->
+            <id>starter</id>
+            <properties>
+                <lab.main.dir>starter/src/main/java</lab.main.dir>
+                <!-- The starter has compiler warnings; let it compile so that the tests can show what is wrong. -->
+                <lab.failOnWarning>false</lab.failOnWarning>
+            </properties>
+        </profile>
+    </profiles>
+</project>

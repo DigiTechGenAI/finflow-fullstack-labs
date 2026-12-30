@@ -1,0 +1,6 @@
+# Chapter 27 (ADR-027), served by nginx since Chapter 28: the same three headers tools/serve.mjs sends in the UI tests,
+# plus Keycloak's origin in connect-src (the token endpoint). Included in every location that serves the app, because
+# a location with its own add_header does not inherit the server's.
+add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' ${FINFLOW_KEYCLOAK_ORIGIN}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types angular" always;
+add_header Referrer-Policy "no-referrer" always;
+add_header X-Content-Type-Options "nosniff" always;

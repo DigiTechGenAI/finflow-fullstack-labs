@@ -1,0 +1,22 @@
+{
+  "name": "finflow-ch02-responsive-theming",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chapter 2 lab: responsive layout, design tokens and themes for the FinFlow pages (educational simulation)",
+  "type": "module",
+  "engines": {
+    "node": ">=24.8.0"
+  },
+  "scripts": {
+    "validate": "html-validate solution/*.html",
+    "test:browser": "playwright test --project=solution-light --project=solution-dark",
+    "test": "npm run validate && npm run test:browser",
+    "validate:starter": "html-validate starter/*.html",
+    "test:starter": "playwright test --project=starter"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "html-validate": "11.29.0"
+  }
+}

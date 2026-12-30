@@ -1,0 +1,18 @@
+# Lab 10: one PostgreSQL 18.7 for running the finflow tool by hand. Educational simulation only; the password is
+# for this laptop only. The integration tests do not use this: they start their own container (Testcontainers).
+name: finflow-ch10
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    container_name: finflow-ch10-postgres
+    environment:
+      POSTGRES_DB: finflow
+      POSTGRES_USER: finflow
+      POSTGRES_PASSWORD: finflow-local-only
+    ports:
+      - "${FINFLOW_CH10_DB_PORT:-5439}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finflow -d finflow"]
+      interval: 2s
+      timeout: 3s
+      retries: 30

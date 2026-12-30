@@ -1,0 +1,42 @@
+// npm run check [root]: rules about the source that a component test cannot see. Run before the unit tests.
+// root is src (default) or starter/src.
+//  1. src/libs/finflow-client is Chapter 23's client, unchanged (SHA-256 of each file, line endings as LF).
+//  2. Presentational components (src/app/ui) inject nothing: everything they show arrives through inputs.
+//  3. Money is never a JavaScript number in the app: no parseFloat( or Number( in src/app.
+//  4. Only src/app/core/finflow.ts creates a client.
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+
+const files = (dir) => readdirSync(dir, { withFileTypes: true, recursive: true })
+  .filter((e) => e.isFile() && e.name.endsWith('.ts')).map((e) => join(e.parentPath, e.name));
+const read = (file) => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
+const root = (process.argv[2] ?? 'src').replace(/\/$/, '');
+const problems = [];
+
+const pinned = JSON.parse(readFileSync('tools/finflow-client.sha256.json', 'utf8')).files;
+const libFiles = readdirSync('src/libs/finflow-client').filter((f) => f.endsWith('.ts')).toSorted();
+if (JSON.stringify(libFiles) !== JSON.stringify(Object.keys(pinned).toSorted())) {
+  problems.push(`src/libs/finflow-client has ${libFiles.join(', ')}; Chapter 23's client has ${Object.keys(pinned).join(', ')}`);
+}
+for (const [name, hash] of Object.entries(pinned)) {
+  const actual = createHash('sha256').update(read(join('src/libs/finflow-client', name))).digest('hex');
+  if (actual !== hash) problems.push(`src/libs/finflow-client/${name} differs from Chapter 23's copy`);
+}
+
+const appSources = files(`${root}/app`).filter((f) => !f.endsWith('.spec.ts'));
+// Comments may name what they forbid; only code counts. (Good enough for this code base: no "//" inside strings.)
+const code = (source) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+for (const file of appSources) {
+  const source = code(read(file));
+  const name = relative('.', file).replaceAll('\\', '/');
+  if (name.startsWith(`${root}/app/ui/`) && /\binject\(/.test(source)) problems.push(`${name}: a presentational component injects`);
+  if (/\bparseFloat\(|\bNumber\(/.test(source)) problems.push(`${name}: parseFloat( or Number( — money must stay exact`);
+  if (/\bcreateClient\(/.test(source) && name !== `${root}/app/core/finflow.ts`) problems.push(`${name}: creates its own client`);
+}
+
+if (problems.length > 0) {
+  console.error(problems.map((p) => `✖ ${p}`).join('\n'));
+  process.exit(1);
+}
+console.log(`✔ client identical to Chapter 23 (${libFiles.length} files); ${appSources.length} app sources follow the rules`);

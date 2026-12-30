@@ -1,0 +1,35 @@
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header>
+  <p class="brand">FinFlow</p>
+  <p>An educational simulation. No real money moves.</p>
+  <p class="summary">{{ summary() }}</p>
+  @if (session.session().status === 'signed-in') {
+    <p class="header-actions"><button type="button" class="secondary" (click)="session.signOut()">Sign out</button></p>
+  }
+</header>
+
+<!-- aria-current="true": the current section. "page" is reserved for the one link to this exact page. -->
+<nav aria-label="Main">
+  <ul>
+    @if (session.has('CUSTOMER')) {
+      <li><a routerLink="/accounts" routerLinkActive="current" [ariaCurrentWhenActive]="true">Accounts</a></li>
+      <li><a routerLink="/transfers/new" routerLinkActive="current" [ariaCurrentWhenActive]="true">Move money</a></li>
+    }
+    @if (session.has('TELLER')) {
+      <li><a routerLink="/teller" routerLinkActive="current" [ariaCurrentWhenActive]="true">Teller desk</a></li>
+    }
+    @if (session.has('ADMIN')) {
+      <li><a routerLink="/admin" routerLinkActive="current" [ariaCurrentWhenActive]="true">Administration</a></li>
+    }
+  </ul>
+</nav>
+
+<main id="main" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer>
+  <p>FinFlow is a teaching project for the book <cite>Java Full-Stack Engineering</cite>. All names and figures are fictional.</p>
+  <p>Version {{ version }}</p>
+</footer>

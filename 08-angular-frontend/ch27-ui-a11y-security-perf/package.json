@@ -1,0 +1,48 @@
+{
+  "name": "finflow-web",
+  "version": "27.0.0",
+  "scripts": {
+    "ng": "ng",
+    "mock": "node tools/serve.mjs 4180",
+    "start": "ng serve finflow-web",
+    "start:stack": "ng serve finflow-web --configuration stack",
+    "build": "ng build finflow-web",
+    "check": "node tools/check-sources.mjs",
+    "test:unit": "ng test finflow-web --watch=false",
+    "test:e2e": "ng build finflow-web && playwright test",
+    "test:stack": "ng build finflow-web --configuration stack && playwright test --config playwright.stack.config.js",
+    "test": "npm run check && npm run test:unit && npm run test:e2e",
+    "check:starter": "node tools/check-sources.mjs starter/src",
+    "test:unit:starter": "ng test finflow-web-starter --watch=false",
+    "report:bundle": "ng build finflow-web --stats-json && node tools/bundle-report.mjs",
+    "test:stack:renewal": "ng build finflow-web --configuration stack && playwright test --config playwright.renewal.config.js"
+  },
+  "private": true,
+  "packageManager": "npm@11.21.3",
+  "dependencies": {
+    "@angular/common": "22.3.4",
+    "@angular/compiler": "22.3.4",
+    "@angular/core": "22.3.4",
+    "@angular/forms": "22.3.4",
+    "@angular/platform-browser": "22.3.4",
+    "@angular/router": "22.3.4",
+    "angular-auth-oidc-client": "22.0.3",
+    "rxjs": "7.8.2",
+    "tslib": "2.9.1"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.2",
+    "@angular/cli": "22.3.2",
+    "@angular/compiler-cli": "22.3.4",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "jsdom": "31.3.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "description": "Chapter 27 lab: FinFlow Angular UI - accessible history, XSS defences, CSP and performance budgets (educational simulation)",
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  }
+}

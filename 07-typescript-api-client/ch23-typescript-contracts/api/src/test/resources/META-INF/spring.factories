@@ -1,0 +1,2 @@
+org.springframework.test.context.ContextCustomizerFactory=\
+com.digitechgenai.finflow.shared.security.TestTokensContextCustomizerFactory

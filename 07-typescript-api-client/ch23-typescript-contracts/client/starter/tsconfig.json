@@ -1,0 +1,7 @@
+{
+  // npm run typecheck:starter. The same checks as the solution, with "@finflow/client" resolved to starter/src
+  // (the "finflow-starter" condition in package.json "exports").
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "customConditions": ["finflow-starter"] },
+  "include": ["src/**/*.ts", "../tests/types/**/*.ts", "../tests/unit/**/*.ts", "../src/generated/types.gen.ts"]
+}

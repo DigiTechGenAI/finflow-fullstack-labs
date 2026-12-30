@@ -1,0 +1,76 @@
+# Chapters 21-23: the client package, and Chapter 23's API with its contract test.
+# Educational simulation: no real money, no real customers. Actions are pinned by commit SHA (the tag is in the comment).
+name: 07-typescript-api-client
+
+on:
+  pull_request:
+    paths: ["07-typescript-api-client/**", ".github/workflows/07-typescript-api-client.yml"]
+  push:
+    branches: [main]
+    paths: ["07-typescript-api-client/**", ".github/workflows/07-typescript-api-client.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:                        # a newer push to the same branch or PR cancels the older run
+  group: 07-typescript-api-client-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  labs:
+    name: ${{ matrix.lab }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        lab: [ch21-es6-modules, ch22-resilient-async, ch23-typescript-contracts/client]
+    defaults:
+      run:
+        working-directory: 07-typescript-api-client/${{ matrix.lab }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.24.0"
+          cache: npm
+          cache-dependency-path: 07-typescript-api-client/${{ matrix.lab }}/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports-${{ strategy.job-index }}
+          path: |
+            07-typescript-api-client/${{ matrix.lab }}/playwright-report/
+            07-typescript-api-client/${{ matrix.lab }}/test-results/
+
+  ch23-api:
+    name: ch23-typescript-contracts/api
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: 07-typescript-api-client/ch23-typescript-contracts/api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: microsoft
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: 07-typescript-api-client/ch23-typescript-contracts/api/pom.xml
+      - run: ./mvnw -B verify
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ch23-api
+          path: |
+            07-typescript-api-client/ch23-typescript-contracts/api/target/surefire-reports/
+            07-typescript-api-client/ch23-typescript-contracts/api/target/failsafe-reports/

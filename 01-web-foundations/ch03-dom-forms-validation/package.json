@@ -1,0 +1,24 @@
+{
+  "name": "finflow-ch03-dom-forms-validation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chapter 3 lab: interactive FinFlow transfer form with client validation that mirrors the API, and safe rendering (educational simulation)",
+  "type": "module",
+  "engines": {
+    "node": ">=24.8.0"
+  },
+  "scripts": {
+    "serve": "node tools/serve.mjs solution 4173",
+    "validate": "html-validate solution/*.html",
+    "test:unit": "node --test tests/unit/validation.test.mjs tests/unit/problems.test.mjs",
+    "test:browser": "playwright test --project=solution-light --project=solution-dark",
+    "test": "npm run validate && npm run test:unit && npm run test:browser",
+    "validate:starter": "html-validate starter/*.html",
+    "test:starter": "playwright test --project=starter"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "html-validate": "11.29.0"
+  }
+}

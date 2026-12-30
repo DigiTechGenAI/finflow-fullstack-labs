@@ -1,0 +1,15 @@
+# Local PostgreSQL for running the API by hand. Tests do not need this: they use Testcontainers.
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: finflow
+      POSTGRES_USER: finflow
+      POSTGRES_PASSWORD: finflow-local-only
+    ports:
+      - "${FINFLOW_DB_PORT:-5432}:5432"   # set FINFLOW_DB_PORT if 5432 is already in use
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finflow -d finflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

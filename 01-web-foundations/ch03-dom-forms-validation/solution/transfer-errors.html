@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+    <title>Error: Send money – FinFlow (educational simulation)</title>
+    <link rel="stylesheet" href="tokens.css">
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="layout.css">
+    <link rel="stylesheet" href="components.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header>
+      <p class="brand">FinFlow</p>
+      <p>An educational simulation. No real money moves.</p>
+    </header>
+
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Dashboard</a></li>
+        <li><a href="transfer.html" aria-current="page">Send money</a></li>
+      </ul>
+    </nav>
+
+    <main id="main" tabindex="-1">
+      <h1>Send money</h1>
+
+      <section class="error-summary" aria-labelledby="error-summary-heading" tabindex="-1" id="error-summary">
+        <h2 id="error-summary-heading">There are 2 problems with this transfer</h2>
+        <p>Nothing has been sent. Correct the fields below and send again.</p>
+        <ul>
+          <li><a href="#destinationAccountId">To: choose who receives the money</a></li>
+          <li><a href="#amount">Amount: must be a plain decimal such as 250.00</a></li>
+        </ul>
+      </section>
+
+      <p id="form-note">All fields are required unless marked optional.</p>
+
+      <form method="post" aria-describedby="form-note">
+        <fieldset>
+          <legend>From account</legend>
+          <div>
+            <input type="radio" id="sourceAccountId" name="sourceAccountId"
+                   value="aaaaaaaa-0000-4000-8000-000000000001" data-currency="USD" required checked>
+            <label for="sourceAccountId">Everyday account, FF00ASHA0001, 100.00 USD available</label>
+          </div>
+          <div>
+            <input type="radio" id="source-travel" name="sourceAccountId"
+                   value="aaaaaaaa-0000-4000-8000-000000000002" data-currency="EUR">
+            <label for="source-travel">Travel account, FF00ASHA0002, 50.00 EUR available</label>
+          </div>
+        </fieldset>
+
+        <div>
+          <label for="destinationAccountId">To</label>
+          <p id="destinationAccountId-error" class="field-error">Error: choose who receives the money</p>
+          <select id="destinationAccountId" name="destinationAccountId" required aria-describedby="destinationAccountId-error" aria-invalid="true">
+            <option value="">Choose a saved payee</option>
+            <option value="bbbbbbbb-0000-4000-8000-000000000001">Ben Carter, FF00BENC0001</option>
+            <option value="aaaaaaaa-0000-4000-8000-000000000002">My Travel account, FF00ASHA0002</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="amount">Amount</label>
+          <p id="amount-hint">Numbers only, with up to two decimal places, for example 25.00</p>
+          <p id="amount-error" class="field-error">Error: must be a plain decimal such as 250.00</p>
+          <input type="text" id="amount" name="amount" inputmode="decimal" autocomplete="transaction-amount"
+                 required aria-describedby="amount-hint amount-error" aria-invalid="true" value="12.3.4">
+        </div>
+
+        <div>
+          <label for="currency">Currency</label>
+          <p id="currency-hint">Must match the currency of the account you send from.</p>
+          <select id="currency" name="currency" autocomplete="transaction-currency" required aria-describedby="currency-hint">
+            <option value="USD" selected>USD, US dollar</option>
+            <option value="EUR">EUR, euro</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="reference">Reference (optional)</label>
+          <p id="reference-hint">Shown to the payee. Up to 140 characters.</p>
+          <input type="text" id="reference" name="reference" maxlength="140" aria-describedby="reference-hint">
+        </div>
+
+        <button type="submit">Send money</button>
+      </form>
+    </main>
+
+    <footer>
+      <p>FinFlow is a teaching project for the book <cite>Java Full-Stack Engineering</cite>. All names and figures are fictional.</p>
+    </footer>
+  </body>
+</html>

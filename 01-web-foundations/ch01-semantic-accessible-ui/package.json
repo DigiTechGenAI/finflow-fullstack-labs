@@ -1,0 +1,22 @@
+{
+  "name": "finflow-ch01-semantic-accessible-ui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chapter 1 lab: semantic, accessible FinFlow dashboard and transfer form (educational simulation)",
+  "type": "module",
+  "engines": {
+    "node": ">=24.8.0"
+  },
+  "scripts": {
+    "validate": "html-validate solution/*.html",
+    "test:browser": "playwright test --project=solution",
+    "test": "npm run validate && npm run test:browser",
+    "validate:starter": "html-validate starter/*.html",
+    "test:starter": "playwright test --project=starter"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "html-validate": "11.29.0"
+  }
+}

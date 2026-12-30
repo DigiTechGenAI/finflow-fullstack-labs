@@ -1,0 +1,62 @@
+/* Layer order for the whole site. Declared once, in the first stylesheet; later layers win. */
+@layer tokens, base, layout, components;
+
+@layer tokens {
+  :root {
+    /* Primitive tokens: raw values. Only semantic tokens below may use them. */
+    --blue-700: #1d4ed8;
+    --blue-300: #93c5fd;
+    --red-700: #b91c1c;
+    --red-300: #fca5a5;
+    --gray-100: #f3f4f6;
+    --gray-400: #9ca3af;
+    --gray-600: #4b5563;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+    --white: #ffffff;
+
+    /* The page supports both schemes; light-dark() picks a value from the user's preference. */
+    color-scheme: light dark;
+
+    /* Semantic tokens: what a value is for. Components use only these. */
+    --color-surface: light-dark(var(--white), var(--gray-900));
+    --color-surface-raised: light-dark(var(--gray-100), var(--gray-800));
+    --color-text: light-dark(var(--gray-900), var(--gray-100));
+    --color-text-muted: light-dark(var(--gray-600), var(--gray-400));
+    --color-action: light-dark(var(--blue-700), var(--blue-300));
+    --color-on-action: light-dark(var(--white), var(--gray-900));
+    --color-error: light-dark(var(--red-700), var(--red-300));
+    --color-border: light-dark(var(--gray-600), var(--gray-400));
+    --color-focus: light-dark(var(--blue-700), var(--blue-300));
+
+    --space-2xs: 0.25rem;
+    --space-xs: 0.5rem;
+    --space-s: 0.75rem;
+    --space-m: 1rem;
+    --space-l: 1.5rem;
+    --space-xl: 2rem;
+
+    --font-family: system-ui, sans-serif;
+    --font-size-s: 0.875rem;
+    --font-size-m: 1rem;
+    --font-size-l: 1.25rem;
+    --font-size-xl: 1.75rem;
+    --line-height: 1.5;
+
+    --radius-s: 4px;
+    --radius-m: 8px;
+    --border-width: 2px;
+    --focus-width: 3px;
+    --target-min: 24px;
+    --content-max: 72rem;
+  }
+
+  /* A theme the user chose in the footer (Chapter 4) overrides the device setting. */
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+}

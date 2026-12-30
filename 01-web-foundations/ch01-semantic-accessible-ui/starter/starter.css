@@ -1,0 +1,11 @@
+/* The starter looks fine with a mouse. Every rule below causes an accessibility problem. */
+* { outline: none; }                 /* hides the keyboard focus everywhere */
+.h1 { font-size: 2rem; font-weight: bold; }
+.h2 { font-size: 1.4rem; font-weight: bold; }
+.link, .button { cursor: pointer; color: #1d4ed8; }
+.button { display: inline-block; padding: 0.5rem 1rem; background: #1d4ed8; color: #fff; }
+.debit { color: #dc2626; }
+.credit { color: #16a34a; }
+.invalid { border: 1px solid #dc2626; }
+.hint { color: #b0b0b0; }            /* light grey on white: too little contrast */
+.row { display: flex; gap: 2rem; }

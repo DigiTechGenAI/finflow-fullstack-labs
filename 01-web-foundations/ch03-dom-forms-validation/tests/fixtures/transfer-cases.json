@@ -1,0 +1,368 @@
+{
+  "description": "Transfer requests checked by the client (validation.js) and by the Chapter 20 API (server-verdicts.json). Account aliases: ASHA_USD, ASHA_EUR, BEN_USD, BEN_EUR. Caller: Asha.",
+  "cases": [
+    {
+      "name": "plain amount",
+      "request": {
+        "sourceAccountId": "ASHA_USD",
+        "destinationAccountId": "BEN_USD",
+        "amount": "25.00",
+        "currency": "USD"
+      },
+      "client": {
+        "valid": true,
+        "fields": []
+      }
+    },
+    {
+      "name": "smallest amount",
+      "request": {
+        "sourceAccountId": "ASHA_USD",
+        "destinationAccountId": "BEN_USD",
+        "amount": "0.01",
+        "currency": "USD"
+      },
+      "client": {
+        "valid": true,
+        "fields": []
+      }
+    },
+    {
+      "name": "one decimal place",
+      "request": {
+        "sourceAccountId": "ASHA_USD",
+        "destinationAccountId": "BEN_USD",
+        "amount": "25.5",
+        "currency": "USD"
+      },
+      "client": {
+        "valid": true,
+        "fields": []
+      }
+    },
+    {
+      "name": "leading zeros",
+      "request": {
+        "sourceAccountId": "ASHA_USD",
+        "destinationAccountId": "BEN_USD",
+        "amount": "00025.00",
+        "currency": "USD"
+      },
+      "client": {
+        "valid": true,
+        "fields": []
+      }
+    },
+    {
+      "name": "zero",
+      "request": {
+        "sourceAccountId": "ASHA_USD",
+        "destinationAccountId": "BEN_USD",
+        "amount": "0.00",
+        "currency": "USD"
+      },
+      "client": {
+        "valid": false,
+        "fields": [
+          "amount"
+        ]
+      }
+    },
+    {
+      "name": "zero without decimals",
+      "request": {
+        "sourceAccountId": "ASHA_USD",
+        "destinationAccountId": "BEN_USD",
+        "amount": "0",
+        "currency": "USD"
+      },
+      "client": {
+        "valid": false,
+        "fields": [
+          "amount"
+        ]
+      }
+    },
+    {
+      "name": "two decimal points",
+      "request": {
+        "sourceAccountId": "ASHA_USD",
+        "destinationAccountId": "BEN_USD",
+        "amount": "12.3.4",
+        "currency": "USD"
+      },
+      "client": {
+        "valid": false,
+        "fields": [
+          "amount"
+        ]
+      }
+    },
+    {
+      "name": "exponent",
+      "request": {
+        "sourceAccountId": "ASHA_USD",
+        "destinationAccountId": "BEN_USD",
+        "amount": "1e3",
+        "currency": "USD"
+      },
+      "client": {
+        "valid": false,
+        "fields": [
+          "amount"
+        ]
+      }
+    },
+    {
+      "name": "negative",
+      "request": {
+        "sourceAccountId": "ASHA_USD",
+        "destinationAccountId": "BEN_USD",
+        "amount": "-5.00",
+        "currency": "USD"
+      },
+      "client": {
+        "valid": false,
+        "fields": [
+          "amount"
+        ]
+      }
+    },
+    {
+      "name": "thousands separator",
+      "request": {
+        "sourceAccountId": "ASHA_USD",
+        "destinationAccountId": "BEN_USD",
+        "amount": "1,000.00",
+        "currency": "USD"
+      },
+      "client": {
+        "valid": false,
+        "fields": [
+          "amount"
+        ]
+      }
+    },
+    {
+      "name": "no digit before the point",
+      "request": {
+        "sourceAccountId": "ASHA_USD",
+        "destinationAccountId": "BEN_USD",
+        "amount": ".50",
+        "currency": "USD"
+      },
+      "client": {
+        "valid": false,
+        "fields": [
+          "amount"
+        ]
+      }
+    },
+    {
+      "name": "point without decimals",
+      "request": {
+        "sourceAccountId": "ASHA_USD",
+        "destinationAccountId": "BEN_USD",
+        "amount": "25.",
+        "currency": "USD"
+      },
+      "client": {
+        "valid": false,
+        "fields": [
+          "amount"
+        ]
+      }
+    },
+    {
+      "name": "three decimal places for USD",
+      "request": {
+        "sourceAccountId": "ASHA_USD",
+        "destinationAccountId": "BEN_USD",
+        "amount": "25.001",
+        "currency": "USD"
+      },
+      "client": {
+        "valid": false,
+        "fields": [
+          "amount"
+        ]
+      }
+    },
+    {
+      "name": "sixteen digits",
+      "request": {
+        "sourceAccountId": "ASHA_USD",
+        "destinationAccountId": "BEN_USD",
+        "amount": "1000000000000000",
+        "currency": "USD"
+      },
+      "client": {
+        "valid": false,
+        "fields": [
+          "amount"
+        ]
+      }
+    },
+    {
+      "name": "fullwidth digits",
+      "request": {
+        "sourceAccountId": "ASHA_USD",
+        "destinationAccountId": "BEN_USD",
+        "amount": "２５.００",
+        "currency": "USD"
+      },
+      "client": {
+        "valid": false,
+        "fields": [
+          "amount"
+        ]
+      }
+    },
+    {
+      "name": "empty amount",
+      "request": {
+        "sourceAccountId": "ASHA_USD",
+        "destinationAccountId": "BEN_USD",
+        "amount": "",
+        "currency": "USD"
+      },
+      "client": {
+        "valid": false,
+        "fields": [
+          "amount"
+        ]
+      }
+    },
+    {
+      "name": "surrounding spaces",
+      "request": {
+        "sourceAccountId": "ASHA_USD",
+        "destinationAccountId": "BEN_USD",
+        "amount": " 25.00 ",
+        "currency": "USD"
+      },
+      "client": {
+        "valid": true,
+        "fields": []
+      },
+      "note": "The client trims surrounding whitespace before validating and sends 25.00; the server receives the raw value only if a client does not trim."
+    },
+    {
+      "name": "above the balance",
+      "request": {
+        "sourceAccountId": "ASHA_USD",
+        "destinationAccountId": "BEN_USD",
+        "amount": "150.00",
+        "currency": "USD"
+      },
+      "client": {
+        "valid": true,
+        "fields": []
+      },
+      "note": "The client cannot know the balance at the moment of the transfer; only the server can decide."
+    },
+    {
+      "name": "fifteen digits",
+      "request": {
+        "sourceAccountId": "ASHA_USD",
+        "destinationAccountId": "BEN_USD",
+        "amount": "999999999999999",
+        "currency": "USD"
+      },
+      "client": {
+        "valid": true,
+        "fields": []
+      },
+      "note": "Format is valid; limits are a server-side policy."
+    },
+    {
+      "name": "currency does not match the source account",
+      "request": {
+        "sourceAccountId": "ASHA_EUR",
+        "destinationAccountId": "BEN_USD",
+        "amount": "10.00",
+        "currency": "USD"
+      },
+      "client": {
+        "valid": false,
+        "fields": [
+          "currency"
+        ]
+      }
+    },
+    {
+      "name": "same source and destination",
+      "request": {
+        "sourceAccountId": "ASHA_USD",
+        "destinationAccountId": "ASHA_USD",
+        "amount": "10.00",
+        "currency": "USD"
+      },
+      "client": {
+        "valid": false,
+        "fields": [
+          "destinationAccountId"
+        ]
+      }
+    },
+    {
+      "name": "no destination",
+      "request": {
+        "sourceAccountId": "ASHA_USD",
+        "destinationAccountId": null,
+        "amount": "10.00",
+        "currency": "USD"
+      },
+      "client": {
+        "valid": false,
+        "fields": [
+          "destinationAccountId"
+        ]
+      }
+    },
+    {
+      "name": "reference of 140 characters",
+      "request": {
+        "sourceAccountId": "ASHA_USD",
+        "destinationAccountId": "BEN_USD",
+        "amount": "10.00",
+        "currency": "USD",
+        "reference": "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR"
+      },
+      "client": {
+        "valid": true,
+        "fields": []
+      }
+    },
+    {
+      "name": "reference of 141 characters",
+      "request": {
+        "sourceAccountId": "ASHA_USD",
+        "destinationAccountId": "BEN_USD",
+        "amount": "10.00",
+        "currency": "USD",
+        "reference": "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR"
+      },
+      "client": {
+        "valid": false,
+        "fields": [
+          "reference"
+        ]
+      }
+    },
+    {
+      "name": "reference containing markup",
+      "request": {
+        "sourceAccountId": "ASHA_USD",
+        "destinationAccountId": "BEN_USD",
+        "amount": "10.00",
+        "currency": "USD",
+        "reference": "<img src=x onerror=alert(1)>"
+      },
+      "client": {
+        "valid": true,
+        "fields": []
+      }
+    }
+  ]
+}

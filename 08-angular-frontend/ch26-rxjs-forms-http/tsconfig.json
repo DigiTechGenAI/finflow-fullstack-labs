@@ -1,0 +1,41 @@
+/* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
+/* To learn more about Angular compiler options: https://angular.dev/reference/configs/angular-compiler-options. */
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve",
+    // Chapter 24. TypeScript 6 and Angular 22 are strict without being told (implicit any, null checks and
+    // template type errors are all refused). Two more checks from Chapter 23:
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    // The Chapter 23 client, copied unchanged into src/libs/finflow-client: it imports "./money.ts" (Node runs
+    // its sources directly), and uses Object.groupBy, toSorted and Promise.try (ES2023-ES2025).
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "paths": { "@finflow/client": ["./src/libs/finflow-client/index.ts"] }
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true
+  },
+  "files": [],
+  "references": [
+    {
+      "path": "./tsconfig.app.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ]
+}

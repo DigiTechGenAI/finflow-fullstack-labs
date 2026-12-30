@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>FinFlow</title>
+    <link rel="stylesheet" href="starter.css">
+  </head>
+  <body>
+    <div class="top">
+      <div>FinFlow</div>
+      <div>An educational simulation. No real money moves.</div>
+    </div>
+
+    <div class="menu">
+      <div class="link" onclick="location.href='index.html'">Dashboard</div>
+      <div class="link" onclick="location.href='transfer.html'">Send money</div>
+    </div>
+
+    <div class="content">
+      <div class="h1">Send money</div>
+
+      <form>
+        <div>From</div>
+        <input type="radio" name="sourceAccountId" value="aaaaaaaa-0000-4000-8000-000000000001" checked> Everyday
+        <input type="radio" name="sourceAccountId" value="aaaaaaaa-0000-4000-8000-000000000002"> Travel
+
+        <div>
+          <select name="destinationAccountId" class="invalid">
+            <option value="">To...</option>
+            <option value="bbbbbbbb-0000-4000-8000-000000000001">Ben Carter</option>
+          </select>
+        </div>
+
+        <div>
+          <input type="number" name="amount" placeholder="Amount" step="0.01" class="invalid" tabindex="1">
+          <div class="hint">e.g. 25.00</div>
+        </div>
+
+        <div>
+          <select name="currency">
+            <option>USD</option>
+            <option>EUR</option>
+          </select>
+        </div>
+
+        <div>
+          <input type="text" name="reference" placeholder="Reference">
+        </div>
+
+        <div class="button" onclick="this.closest('form').submit()">Send</div>
+      </form>
+    </div>
+
+    <div class="bottom">FinFlow is a teaching project. All names and figures are fictional.</div>
+  </body>
+</html>

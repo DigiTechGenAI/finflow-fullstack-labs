@@ -1,0 +1,16 @@
+# Build output: always rebuilt, never committed.
+target/
+
+# IDE and OS files: personal, not project.
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+
+# Logs and local secrets.
+*.log
+.env

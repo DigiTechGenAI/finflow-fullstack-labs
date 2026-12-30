@@ -1,0 +1,80 @@
+# Chapter 28 (ADR-028). The FinFlow web server: the app's files, /config.json, and /api passed to the API.
+# Written into /etc/nginx/conf.d/default.conf when the container starts; ${FINFLOW_...} come from its environment
+# (checked by /docker-entrypoint.d/19-finflow.envsh). Educational simulation: plain HTTP on a developer laptop.
+server {
+    listen 8080;
+    server_name _;
+    server_tokens off;
+    root /usr/share/finflow/html;
+    gzip on;
+    gzip_types text/css application/javascript application/json application/problem+json;
+    gzip_vary on;
+
+    # For the container's health check: no headers, no logs.
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # One build, configured here (AC1). Never cached: a new setting takes effect on the next page load.
+    location = /config.json {
+        include /etc/nginx/conf.d/finflow-headers.inc;
+        add_header Cache-Control "no-store" always;
+        default_type application/json;
+        return 200 '{"version":"${FINFLOW_VERSION}","apiBaseUrl":"${FINFLOW_API_BASE_URL}","appOrigin":"${FINFLOW_APP_ORIGIN}","timeZone":"${FINFLOW_TIME_ZONE}","oidc":{"authority":"${FINFLOW_OIDC_AUTHORITY}","clientId":"${FINFLOW_OIDC_CLIENT_ID}"}}\n';
+    }
+
+    # The API, through this server: same origin for the browser, so no CORS. ^~ stops the file rules below from
+    # matching /api/... paths. The API's own answers, errors included, pass through unchanged.
+    location ^~ /api/ {
+        proxy_pass ${FINFLOW_API_UPSTREAM};
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 2s;
+        proxy_read_timeout ${FINFLOW_API_READ_TIMEOUT};
+        # A name can have several addresses (host.docker.internal has an IPv4 and an IPv6 one, and from a container
+        # only the first may work). A connection that fails is tried on the next address. nginx never passes a POST
+        # on once it has been sent, and "timeout" is not listed: a slow request is never sent twice.
+        proxy_next_upstream error;
+        proxy_next_upstream_tries 2;
+        # Scenario 10: errors this server makes itself (the API is down, or too slow) are Problem Details too,
+        # like every other /api answer - never nginx's HTML error page.
+        error_page 502 = @api_unreachable;
+        error_page 504 = @api_timeout;
+    }
+    location @api_unreachable {
+        add_header Cache-Control "no-store" always;
+        default_type application/problem+json;
+        return 502 '{"type":"https://finflow.example/problems/gateway-unreachable","title":"The FinFlow API could not be reached","status":502}\n';
+    }
+    location @api_timeout {
+        add_header Cache-Control "no-store" always;
+        default_type application/problem+json;
+        return 504 '{"type":"https://finflow.example/problems/gateway-timeout","title":"The FinFlow API did not answer in time","status":504}\n';
+    }
+
+    # The build's own files carry a content hash in their names (outputHashing: all): a new build means new names,
+    # so a browser may keep these for a year without asking again. A hash may contain - and _ (chunk-CfdQ9gk-.js).
+    location ~ "^/(main|chunk|styles|polyfills)-[A-Za-z0-9_-]{8,}\.(js|css)$" {
+        include /etc/nginx/conf.d/finflow-headers.inc;
+        add_header Cache-Control "public, max-age=31536000, immutable";   # not "always": a 404 must not be kept a year
+        try_files $uri =404;
+    }
+    # Any other file. A file that is not here - such as a chunk of an older deployment - is a 404, never index.html
+    # sent as JavaScript: the app sees a failed import and reloads once (core/updates.ts).
+    location ~ "\.[A-Za-z0-9]+$" {
+        include /etc/nginx/conf.d/finflow-headers.inc;
+        add_header Cache-Control "no-cache" always;
+        try_files $uri =404;
+    }
+    # Every other path is one of the app's pages: index.html, checked with the server on every load, so that a
+    # deployment reaches people the next time they open FinFlow.
+    location / {
+        include /etc/nginx/conf.d/finflow-headers.inc;
+        add_header Cache-Control "no-cache" always;
+        try_files /index.html =404;
+    }
+}

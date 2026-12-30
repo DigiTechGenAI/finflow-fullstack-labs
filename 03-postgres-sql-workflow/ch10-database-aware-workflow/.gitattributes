@@ -1,0 +1,16 @@
+# Let Git normalise line endings of text files in the repository to LF...
+* text=auto
+
+# ...but fix the ones that must not change on checkout, whatever core.autocrlf says.
+# A shell script with CRLF endings fails on Linux and in CI; in a Linux container, ./mvnw reported "./mvnw: not found".
+mvnw        text eol=lf
+*.sh        text eol=lf
+# Flyway migrations: the SHA-256 test compares bytes, so a checkout must not turn LF into CRLF.
+*.sql       text eol=lf
+# Windows batch files expect CRLF.
+*.cmd       text eol=crlf
+*.bat       text eol=crlf
+
+# Never touch binary files.
+*.jar       binary
+*.zip       binary

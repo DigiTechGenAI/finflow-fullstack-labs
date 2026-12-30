@@ -1,0 +1,25 @@
+/* Chapter 2 starter: correct HTML from Chapter 1, styled in a hurry.
+   It looks right on the author's 1280-pixel laptop in light mode. */
+body {
+  width: 1100px;                     /* fixed width: sideways scrolling on a phone */
+  margin: 0 auto;
+  font-family: Arial, sans-serif;
+  font-size: 15px;                   /* px everywhere: ignores the user's text-size setting */
+  color: #222;
+  background: #fff;                  /* hard-coded colours: no dark theme, no single place to change */
+}
+*:focus { outline: none; }           /* "the blue ring looked ugly" */
+header, nav ul { display: flex; justify-content: space-between; }
+nav ul { list-style: none; gap: 30px; }
+a { color: #3b82f6; }                /* lighter blue: below 4.5:1 on white */
+.dashboard { display: flex; gap: 40px; }
+.accounts { display: flex; gap: 20px; padding: 0; list-style: none; }
+.accounts > li { width: 220px; height: 90px; overflow: hidden; padding: 12px; border: 1px solid #e5e7eb; }
+table { width: 700px; }
+[id$="-hint"] { color: #9ca3af; font-size: 12px; }
+form > div { display: flex; gap: 10px; height: 40px; overflow: hidden; }
+label { width: 150px; }
+input, select { border: 1px solid #d1d5db; }
+button { background: #3b82f6; color: #fff; border: none; padding: 10px 20px; }
+.field-error, .error-summary { color: #ef4444; }
+[aria-invalid="true"] { border-color: #ef4444; }

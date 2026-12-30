@@ -1,0 +1,20 @@
+{
+  "source": "Chapter 23, client/src (LF line endings)",
+  "files": {
+    "accounts.ts": "7139d8aed6547a86945d50c6209434256798d54e8b6e0cf605a6ac70351f7059",
+    "api.ts": "11d5e8b0e5f0b6550ff8fa24766367d5795b80428df1647408d755515b9eb966",
+    "control.ts": "96b3c2a057242f68df4b9f90ac681f00f70edfe3b7eb7578f5a3605592b49632",
+    "decode.ts": "fdd47d6778cd50dc38439d55929fc2ed0b953854f292dbf73aaf5d44f085ec11",
+    "freeze.ts": "a0315be202a3bf07c762292e5adcb2d2fbfe4fda7c78ffab73b13d25a6be9ef0",
+    "http.ts": "0fddf91af81a81ee4a8d17d8edcc7ffd7bf1d8c1587c7a282ca342f30c3da4e5",
+    "index.ts": "297854e812b5a44bc457df6f886850d44ed7cd7cb8f6523ec1263ba38e872ec8",
+    "messages.ts": "eaa63d9bfc8de70e53b8a7897cfae041c07dd7a4c12b14c7d22b24fc037b009f",
+    "money.ts": "14f6219d572b5ff70d3fbd73b7001c6c196f63ec7a686ff92f30acb7b773a61b",
+    "problems.ts": "1b9705856623f258376fac985311806b2606acae9755746b06ff025a3e1fc69f",
+    "results.ts": "c5ac2dde5e658889ce33a51eba1ecded655f27a6fbe248e1f3b2135cda43c23b",
+    "retry.ts": "eeeb4cce18e42c1a5f49c3bcd2ee4a32ea48dc23863653a1736b1f4302083a59",
+    "statements.ts": "4a671ce53ae26e24b473640d4ec9a3dc1c2f9d1d0f04365d0dcea5f64cad73b3",
+    "transfers.ts": "5d0265eda6f44132467bc489c2aaefb468667d63dfb170493817da30c67a6339",
+    "wire.ts": "c2d493ddc9528cf229c8396ea519ff61d9fcf675bf3c5d87ae61151c966e3145"
+  }
+}

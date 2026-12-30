@@ -1,0 +1,5 @@
+# Chapter 28: the image needs dist/finflow-web, web/ and the Dockerfile; nothing else is sent to the builder.
+*
+!Dockerfile
+!web/
+!dist/finflow-web/browser/

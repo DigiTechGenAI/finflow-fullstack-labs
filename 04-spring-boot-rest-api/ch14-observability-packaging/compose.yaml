@@ -1,0 +1,69 @@
+# FinFlow local stack (educational simulation; every value here is for a developer laptop).
+#
+#   docker compose up -d                     PostgreSQL + risk-check simulator, for running the API from the IDE
+#   ./mvnw clean package && docker compose --profile app up -d --build
+#                                            + the API in a container + Grafana LGTM (logs, traces, metrics)
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: finflow
+      POSTGRES_USER: finflow
+      POSTGRES_PASSWORD: finflow-local-only
+    ports:
+      - "${FINFLOW_DB_PORT:-5432}:5432"   # set FINFLOW_DB_PORT if 5432 is already in use
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finflow -d finflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Stands in for an external fraud/risk service. Behaviour is driven by the transfer reference:
+  # simulate-decline, simulate-slow (3 s), simulate-outage (503); anything else is approved.
+  risk-check-sim:
+    image: wiremock/wiremock:3.13.2
+    ports:
+      - "${FINFLOW_RISK_PORT:-8089}:8080"
+    volumes:
+      - ./risk-check-sim:/home/wiremock:ro
+
+  finflow-api:
+    profiles: [app]
+    build: .
+    image: finflow-api:14.0.0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      risk-check-sim:
+        condition: service_started
+      lgtm:
+        condition: service_started
+    ports:
+      - "${FINFLOW_API_PORT:-8080}:8080"
+      - "${FINFLOW_MGMT_PORT:-8081}:8081"
+    environment:
+      SPRING_PROFILES_ACTIVE: local                       # demo data, fake local credentials
+      FINFLOW_DB_URL: jdbc:postgresql://postgres:5432/finflow
+      FINFLOW_RISKCHECK_BASEURL: http://risk-check-sim:8080
+      MANAGEMENT_SERVER_PORT: "8081"
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ecs
+      LOGGING_LEVEL_COM_DIGITECHGENAI_FINFLOW: info
+      MANAGEMENT_TRACING_EXPORT_OTLP_ENABLED: "true"
+      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://lgtm:4318/v1/traces
+      MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED: "true"
+      MANAGEMENT_OTLP_METRICS_EXPORT_URL: http://lgtm:4318/v1/metrics
+      MANAGEMENT_OTLP_METRICS_EXPORT_STEP: 10s
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8081/actuator/health/readiness"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+    stop_grace_period: 40s                                # longer than spring.lifecycle.timeout-per-shutdown-phase (30 s)
+
+  # Grafana, Tempo (traces), Prometheus (metrics) and Loki in one container, for local use only.
+  lgtm:
+    profiles: [app]
+    image: grafana/otel-lgtm:0.42.0
+    ports:
+      - "${FINFLOW_GRAFANA_PORT:-3000}:3000"

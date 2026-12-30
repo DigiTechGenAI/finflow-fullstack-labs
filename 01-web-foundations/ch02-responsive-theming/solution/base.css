@@ -1,0 +1,35 @@
+@layer base {
+  body {
+    margin: 0;
+    font-family: var(--font-family);
+    font-size: var(--font-size-m);
+    line-height: var(--line-height);
+    color: var(--color-text);
+    background: var(--color-surface);
+    accent-color: var(--color-action);   /* radio buttons and checkboxes follow the theme */
+  }
+
+  h1 { font-size: var(--font-size-xl); margin-block: 0 var(--space-m); }
+  h2 { font-size: var(--font-size-l); margin-block: var(--space-l) var(--space-s); }
+  h3 { font-size: var(--font-size-m); margin-block: 0; }
+
+  a { color: var(--color-action); }
+
+  /* Focus must always be visible (WCAG 2.4.7). Never write "outline: none" without a replacement. */
+  :focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  /* Targets of at least 24 by 24 CSS pixels (WCAG 2.2, 2.5.8). Links inside a sentence are exempt. */
+  nav a,
+  .error-summary a,
+  button,
+  input,
+  select {
+    display: inline-block;
+    min-block-size: var(--target-min);
+    min-inline-size: var(--target-min);
+    box-sizing: border-box;
+  }
+}

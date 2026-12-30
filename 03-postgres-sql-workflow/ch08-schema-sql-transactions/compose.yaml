@@ -1,0 +1,19 @@
+# Lab 8: one PostgreSQL 18.7 for the SQL lab. Educational simulation only; the password is for this laptop only.
+name: finflow-ch08
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    container_name: finflow-ch08-postgres
+    environment:
+      POSTGRES_DB: finflow
+      POSTGRES_USER: finflow
+      POSTGRES_PASSWORD: finflow-local-only
+    ports:
+      - "${FINFLOW_CH08_DB_PORT:-5438}:5432"   # for your own SQL client; the tests run inside the container
+    volumes:
+      - ./:/lab:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finflow -d finflow"]
+      interval: 2s
+      timeout: 3s
+      retries: 30

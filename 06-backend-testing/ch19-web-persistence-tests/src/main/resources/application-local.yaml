@@ -1,0 +1,34 @@
+# Activated with: --spring.profiles.active=local
+# Adds demo customers and accounts. Never enable in a shared environment.
+spring:
+  datasource:
+    password: ${FINFLOW_DB_PASSWORD:finflow-local-only}   # matches compose.yaml; not a secret
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # The Keycloak container from compose.yaml (realm import in keycloak/finflow-realm.json).
+          issuer-uri: ${FINFLOW_OIDC_ISSUER_URI:http://localhost:8180/realms/finflow}
+          jwk-set-uri: ${FINFLOW_OIDC_JWK_SET_URI:http://localhost:8180/realms/finflow/protocol/openid-connect/certs}
+
+finflow:
+  cors:
+    allowed-origins: http://localhost:4200        # the Angular dev server (Part VIII)
+  transfers:
+    max-single-amount:
+      USD: "50000.00"
+  risk-check:
+    base-url: http://localhost:8089
+    # Fake value for a developer laptop. It is not a secret and protects nothing.
+    api-key: local-dev-not-a-secret
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0      # every request traced on a laptop; see the prod profile
+
+logging:
+  level:
+    com.digitechgenai.finflow: debug

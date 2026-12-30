@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<!-- Reference for tests/dashboard.spec.js: the dashboard as it must look once the mock API has answered.
+     Written by hand from tests/fixtures/mock-data.json, never generated from the page it checks. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+    <script src="js/theme-init.js"></script>
+    <title>Dashboard (reference) – FinFlow (educational simulation)</title>
+    <link rel="stylesheet" href="tokens.css">
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="layout.css">
+    <link rel="stylesheet" href="components.css">
+    <script type="module" src="js/theme.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header>
+      <p class="brand">FinFlow</p>
+      <p>An educational simulation. No real money moves.</p>
+    </header>
+
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html" aria-current="page">Dashboard</a></li>
+        <li><a href="transfer.html">Send money</a></li>
+      </ul>
+    </nav>
+
+    <main id="main" tabindex="-1">
+      <h1>Welcome back, Asha</h1>
+
+      <div class="dashboard">
+        <section id="accounts" aria-labelledby="accounts-heading" aria-busy="false">
+          <h2 id="accounts-heading" tabindex="-1">Your accounts</h2>
+          <p role="status"></p>
+          <ul class="accounts">
+            <li>
+              <div class="account">
+                <h3>USD account</h3>
+                <p>Account number <span class="account-number">FF00ASHA0001</span></p>
+                <p class="balance">Available balance: <strong><data value="100.00">100.00</data> USD</strong></p>
+              </div>
+            </li>
+            <li>
+              <div class="account">
+                <h3>EUR account</h3>
+                <p>Account number <span class="account-number">FF00ASHA0002</span></p>
+                <p class="balance">Available balance: <strong><data value="50.00">50.00</data> EUR</strong></p>
+              </div>
+            </li>
+          </ul>
+          <p><a href="transfer.html">Send money from one of these accounts</a></p>
+        </section>
+
+        <section id="activity" aria-labelledby="activity-heading" aria-busy="false">
+          <h2 id="activity-heading" tabindex="-1">Recent activity</h2>
+          <p role="status"></p>
+          <section class="table-scroll" tabindex="0" aria-labelledby="activity-caption">
+            <table>
+              <caption id="activity-caption">Recent transfers, USD account FF00ASHA0001, newest first</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">Description</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><time datetime="2026-12-15T09:30:00Z">15 Dec 2026</time></td>
+                  <th scope="row">Transfer to another customer</th>
+                  <td>Debit</td>
+                  <td>−25.00 USD</td>
+                </tr>
+                <tr>
+                  <td><time datetime="2026-12-12T08:00:00Z">12 Dec 2026</time></td>
+                  <th scope="row">Transfer from another customer</th>
+                  <td>Credit</td>
+                  <td>+75.00 USD</td>
+                </tr>
+                <tr>
+                  <td><time datetime="2026-12-10T10:15:00Z">10 Dec 2026</time></td>
+                  <th scope="row">Transfer from another customer</th>
+                  <td>Credit</td>
+                  <td>+50.00 USD</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+          <p class="load-more"><button type="button">Show more transfers</button></p>
+        </section>
+      </div>
+      <noscript><p>Your accounts and recent transfers appear here when JavaScript is turned on.</p></noscript>
+    </main>
+
+    <footer>
+      <p>FinFlow is a teaching project for the book <cite>Java Full-Stack Engineering</cite>. All names and figures are fictional.</p>
+      <p class="theme-choice" hidden>
+        <label for="theme">Theme</label>
+        <select id="theme">
+          <option value="system">Same as my device</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </p>
+    </footer>
+  </body>
+</html>

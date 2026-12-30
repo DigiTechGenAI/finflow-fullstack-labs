@@ -1,0 +1,8 @@
+finflow:
+  risk-check:
+    connect-timeout: 500ms
+    read-timeout: 1500ms
+
+logging:
+  level:
+    root: info

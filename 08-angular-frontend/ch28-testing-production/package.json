@@ -1,0 +1,54 @@
+{
+  "name": "finflow-web",
+  "version": "28.0.0",
+  "scripts": {
+    "ng": "ng",
+    "mock": "node tools/serve.mjs 4180",
+    "start": "ng serve finflow-web",
+    "build": "ng build finflow-web",
+    "build:mock": "ng build finflow-web --configuration mock",
+    "check": "node tools/check-sources.mjs",
+    "check:build": "node tools/check-build.mjs",
+    "test:unit": "ng test finflow-web --watch=false",
+    "test:coverage": "ng test finflow-web --watch=false --coverage",
+    "test:e2e": "npm run build:mock && playwright test",
+    "test": "npm run check && npm run test:coverage && npm run build && npm run check:build && npm run test:e2e && npm run test:skew",
+    "image": "npm run build && npm run check:build && docker build -t finflow-web:28.0.0 .",
+    "test:smoke": "playwright test --config playwright.smoke.config.js",
+    "test:container": "playwright test --config playwright.container.config.js",
+    "test:skew": "playwright test --config playwright.skew.config.js",
+    "test:renewal": "playwright test --config playwright.renewal.config.js",
+    "check:starter": "node tools/check-sources.mjs starter/src",
+    "test:unit:starter": "ng test finflow-web-starter --watch=false",
+    "report:bundle": "ng build finflow-web --stats-json && node tools/bundle-report.mjs"
+  },
+  "private": true,
+  "packageManager": "npm@11.21.3",
+  "dependencies": {
+    "@angular/common": "22.3.4",
+    "@angular/compiler": "22.3.4",
+    "@angular/core": "22.3.4",
+    "@angular/forms": "22.3.4",
+    "@angular/platform-browser": "22.3.4",
+    "@angular/router": "22.3.4",
+    "angular-auth-oidc-client": "22.0.3",
+    "rxjs": "7.8.2",
+    "tslib": "2.9.1"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.2",
+    "@angular/cli": "22.3.2",
+    "@angular/compiler-cli": "22.3.4",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "jsdom": "31.3.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "description": "Chapter 28 lab: FinFlow Angular UI - runtime configuration, production container, integration-failure tests and the M8 acceptance suite (educational simulation)",
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  }
+}

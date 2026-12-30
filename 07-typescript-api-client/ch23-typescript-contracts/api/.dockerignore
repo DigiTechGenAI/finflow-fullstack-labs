@@ -1,0 +1,6 @@
+# The image needs the packaged jar and nothing else. Everything else stays out of the build context.
+*
+!target/finflow-api-*.jar
+# Chapter 20: the Docker CLI sends the Dockerfile anyway, but the Java Docker client used by
+# Testcontainers (smoke test) refuses to build when the Dockerfile itself is excluded.
+!Dockerfile

@@ -1,0 +1,74 @@
+{
+  "description": "Chapter 4 mock data: fictional, in the exact shapes of the Chapter 20 responses recorded in chapter20-responses.json (checked by tests/unit/fixtures.test.mjs).",
+  "aliases": {
+    "ASHA_USD": "aaaaaaaa-0000-4000-8000-000000000001",
+    "ASHA_EUR": "aaaaaaaa-0000-4000-8000-000000000002",
+    "BEN_USD": "bbbbbbbb-0000-4000-8000-000000000001",
+    "BEN_EUR": "bbbbbbbb-0000-4000-8000-000000000002"
+  },
+  "accounts": [
+    {
+      "id": "aaaaaaaa-0000-4000-8000-000000000001",
+      "accountNumber": "FF00ASHA0001",
+      "currency": "USD",
+      "status": "ACTIVE",
+      "balance": "100.00"
+    },
+    {
+      "id": "aaaaaaaa-0000-4000-8000-000000000002",
+      "accountNumber": "FF00ASHA0002",
+      "currency": "EUR",
+      "status": "ACTIVE",
+      "balance": "50.00"
+    }
+  ],
+  "transactions": {
+    "aaaaaaaa-0000-4000-8000-000000000001": [
+      {
+        "entryId": "e0000000-0000-4000-8000-000000000005",
+        "transferId": "70000000-0000-4000-8000-000000000005",
+        "direction": "DEBIT",
+        "amount": "25.00",
+        "currency": "USD",
+        "createdAt": "2026-12-15T09:30:00Z",
+        "counterpartyAccountId": "bbbbbbbb-0000-4000-8000-000000000001"
+      },
+      {
+        "entryId": "e0000000-0000-4000-8000-000000000004",
+        "transferId": "70000000-0000-4000-8000-000000000004",
+        "direction": "CREDIT",
+        "amount": "75.00",
+        "currency": "USD",
+        "createdAt": "2026-12-12T08:00:00Z",
+        "counterpartyAccountId": "bbbbbbbb-0000-4000-8000-000000000001"
+      },
+      {
+        "entryId": "e0000000-0000-4000-8000-000000000003",
+        "transferId": "70000000-0000-4000-8000-000000000003",
+        "direction": "CREDIT",
+        "amount": "50.00",
+        "currency": "USD",
+        "createdAt": "2026-12-10T10:15:00Z",
+        "counterpartyAccountId": "bbbbbbbb-0000-4000-8000-000000000001"
+      },
+      {
+        "entryId": "e0000000-0000-4000-8000-000000000002",
+        "transferId": "70000000-0000-4000-8000-000000000002",
+        "direction": "DEBIT",
+        "amount": "12.50",
+        "currency": "USD",
+        "createdAt": "2026-12-08T14:45:00Z",
+        "counterpartyAccountId": "bbbbbbbb-0000-4000-8000-000000000001"
+      },
+      {
+        "entryId": "e0000000-0000-4000-8000-000000000001",
+        "transferId": "70000000-0000-4000-8000-000000000001",
+        "direction": "CREDIT",
+        "amount": "12.50",
+        "currency": "USD",
+        "createdAt": "2026-12-05T11:00:00Z",
+        "counterpartyAccountId": "bbbbbbbb-0000-4000-8000-000000000001"
+      }
+    ]
+  }
+}

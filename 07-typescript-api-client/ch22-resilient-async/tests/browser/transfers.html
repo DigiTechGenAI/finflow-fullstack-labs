@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>FinFlow client: statements and sending (Chapter 22 lab)</title>
+  <script>
+    // As in Chapter 21: map the package name to the solution, or to the starter with ?impl=starter.
+    const folder = new URLSearchParams(location.search).get('impl') === 'starter' ? '/starter/src/' : '/src/';
+    const map = document.createElement('script');
+    map.type = 'importmap';
+    map.textContent = JSON.stringify({ imports: { '@finflow/client': folder + 'index.js' } });
+    document.currentScript.after(map);
+  </script>
+  <script type="module" src="transfers.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Accounts</h1>
+    <p class="note">Educational simulation. The API answers in these tests are recorded responses, served by the test.</p>
+    <nav aria-label="Accounts">
+      <button type="button" data-account="aaaaaaaa-0000-4000-8000-000000000001">FF00ASHA0001</button>
+      <button type="button" data-account="aaaaaaaa-0000-4000-8000-000000000002">FF00ASHA0002</button>
+    </nav>
+    <section aria-labelledby="statement-heading">
+      <h2 id="statement-heading">Statement</h2>
+      <p id="statement-status" role="status"></p>
+      <ul id="statement"></ul>
+    </section>
+    <section aria-labelledby="send-heading">
+      <h2 id="send-heading">Send 25.00 USD to Ben</h2>
+      <button type="button" id="send">Send money</button>
+      <p id="send-status" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,51 @@
+// Test support (not part of the app build). A FinflowClient that answers from the responses recorded from the
+// Chapter 20 API (tests/fixtures), decoded by the same Chapter 23 functions the real client uses. No network.
+import { type EnvironmentProviders, type Provider } from '@angular/core';
+import {
+  accountsFromApi, pageFromApi, policyFromApi, problemFromApi,
+  type Failure, type FinflowClient, type Result,
+} from '@finflow/client';
+import { FINFLOW_CLIENT, provideFinflow } from '../app/core/finflow';
+import DATA from '../../tests/fixtures/mock-data.json';
+import RECORDED from '../../tests/fixtures/chapter20-responses.json';
+
+export const ASHA_USD = 'aaaaaaaa-0000-4000-8000-000000000001';
+export const ASHA_EUR = 'aaaaaaaa-0000-4000-8000-000000000002';
+export const recordedAccounts = () => accountsFromApi(DATA.accounts);
+
+export const ok = <T>(value: T): Result<T> => ({ kind: 'ok', status: 200, value, attempts: 1 });
+export const timeout: Failure = { kind: 'timeout', attempts: 3 };
+export const riskCheckDown: Failure = {
+  kind: 'problem', status: 503, attempts: 3, retryAfterSeconds: 5,
+  problem: problemFromApi(RECORDED['transfer-risk-check-unavailable'].body),
+};
+
+const history = (accountId: string): unknown =>
+  ({ items: (DATA.transactions as Record<string, unknown[]>)[accountId] ?? [], nextCursor: null });
+
+export type FakeClient = FinflowClient & {
+  readonly getAccounts: ReturnType<typeof vi.fn<FinflowClient['getAccounts']>>;
+  readonly getStatementPage: ReturnType<typeof vi.fn<FinflowClient['getStatementPage']>>;
+};
+
+/** A fake client with recorded answers; pass replacements for any method. */
+export function fakeClient(overrides: Partial<Pick<FinflowClient, 'getAccounts' | 'getStatementPage'>> = {}): FakeClient {
+  return {
+    getAccounts: vi.fn<FinflowClient['getAccounts']>(overrides.getAccounts ?? (async () => ok(recordedAccounts()))),
+    getStatementPage: vi.fn<FinflowClient['getStatementPage']>(overrides.getStatementPage
+      ?? (async (accountId) => ok(pageFromApi(history(accountId))))),
+    getTransferPolicy: async () => ok(policyFromApi(RECORDED['transfer-policy'].body)),
+    postTransfer: async () => { throw new Error('Chapter 24 sends no transfers'); },
+  };
+}
+
+/** Providers for TestBed: the app's configuration and a fake in place of the real client. */
+export function provideFakeFinflow(client: FinflowClient): Array<Provider | EnvironmentProviders> {
+  return [
+    provideFinflow({ apiBaseUrl: 'http://finflow.test', timeZone: 'America/New_York' }),
+    { provide: FINFLOW_CLIENT, useValue: client },
+  ];
+}
+
+/** A promise you resolve later: lets a test decide when "the server" answers. */
+export const later = <T>() => Promise.withResolvers<T>();
