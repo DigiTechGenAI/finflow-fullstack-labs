@@ -115,7 +115,7 @@ only from the repository's root.
 
 ## Problems and corrections
 
-Open an issue with the chapter, the lab folder, the command and its full output, or write to contact@digitechgenai.com.
+Open an issue with the chapter, the lab folder, the command and its full output, or write to support@digitechgenai.com.
 Remove passwords, tokens and personal data first.
 
 ## Licence
